@@ -1,9 +1,9 @@
 "use client";
 // The vault on Robinhood Chain: create it from the keys in this tab, fund it, and move funds with an ML-DSA-65
 // signature. Any EVM wallet only pays gas and submits; it cannot move anything without the post-quantum signature.
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Check, Copy, ExternalLink, Loader2, Send, ShieldAlert, Wallet } from "lucide-react";
-import { createPublicClient, createWalletClient, custom, formatEther, isAddress, parseEther, toHex, type Address, type EIP1193Provider, type Hex } from "viem";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Copy, ExternalLink, Loader2, RefreshCw, Send, ShieldAlert, Wallet } from "lucide-react";
+import { createPublicClient, createWalletClient, custom, formatEther, http, isAddress, parseEther, toHex, type Address, type EIP1193Provider, type Hex } from "viem";
 import { DEPLOY, FACTORY_ABI, VAULT_ABI } from "@/lib/chain";
 import { precompute } from "@/lib/chain/mldsa-data";
 import { short, signIntent, type PQVault } from "@/lib/engine/keys";
@@ -17,8 +17,20 @@ const CHAIN = {
 const eth = () => (typeof window !== "undefined" ? (window as unknown as { ethereum?: EIP1193Provider }).ethereum : undefined);
 
 type State = { address: Address; exists: boolean; balance: bigint; nonce: bigint; policyVersion: bigint };
+export type VaultLive = { address: string; nonce: bigint; policyVersion: bigint };
 
-export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx; onAddress: (a: string) => void }) {
+// Wallets reject with plain objects ({ code, message }), viem with errors carrying shortMessage: turn all of them into one clear line.
+function errText(e: unknown, fallback: string): string {
+  const o = (e ?? {}) as { code?: number; shortMessage?: string; message?: string; cause?: unknown; details?: string };
+  const code = o.code ?? (o.cause as { code?: number } | undefined)?.code;
+  if (code === 4001 || /user (rejected|denied|cancel)/i.test(String(o.message ?? o.shortMessage ?? o.details ?? ""))) return "Request rejected in your wallet. Nothing was sent.";
+  if (code === -32002) return "Your wallet already has a request open. Open the wallet extension and finish or close it, then try again.";
+  if (/insufficient funds/i.test(String(o.message ?? o.details ?? ""))) return "Your wallet does not have enough ETH on Robinhood Chain to pay gas.";
+  const m = o.shortMessage ?? o.message ?? (typeof e === "string" ? e : "");
+  return m ? String(m).split("\n")[0] : fallback;
+}
+
+export function OnchainVault({ vault, tx, onLive }: { vault: PQVault; tx: Tx; onLive: (v: VaultLive) => void }) {
   const [account, setAccount] = useState<Address | null>(null);
   const [st, setSt] = useState<State | null>(null);
   const [data, setData] = useState<{ A: Hex; B: Hex } | null>(null);
@@ -29,11 +41,12 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
   const [amount, setAmount] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const pub = useCallback(() => createPublicClient({ chain: CHAIN, transport: custom(eth()!) }), []);
+  // reads go straight to the Robinhood Chain RPC, whatever network the wallet is on; writes go through the wallet
+  const pub = useCallback(() => createPublicClient({ chain: CHAIN, transport: http(DEPLOY.rpc) }), []);
   const wallet = useCallback(() => createWalletClient({ chain: CHAIN, transport: custom(eth()!) }), []);
 
   const refresh = useCallback(async () => {
-    const p = eth(); if (!p || !DEPLOY.factory) return;
+    if (!DEPLOY.factory) return;
     const c = pub();
     const d = data ?? (() => { const { A, B } = precompute(vault.mlPublicKey); return { A: toHex(A), B: toHex(B) }; })();
     if (!data) setData(d);
@@ -45,8 +58,20 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
     const v = { address, abi: VAULT_ABI } as const;
     const [nonce, policyVersion] = exists ? await Promise.all([c.readContract({ ...v, functionName: "nonce" }), c.readContract({ ...v, functionName: "policyVersion" })]) : [0n, 1n];
     setSt({ address, exists, balance, nonce, policyVersion });
-    onAddress(address);
-  }, [data, vault, pub, onAddress]);
+    onLive({ address, nonce, policyVersion });
+  }, [data, vault, pub, onLive]);
+
+  async function ensureChain() {
+    const p = eth(); if (!p) throw new Error("No browser wallet found.");
+    const hexId = toHex(DEPLOY.chainId);
+    if ((await p.request({ method: "eth_chainId" })) === hexId) return;
+    try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hexId }] }); }
+    catch (e) {
+      const c = (e as { code?: number }).code ?? ((e as { data?: { originalError?: { code?: number } } }).data?.originalError?.code);
+      if (c === 4001) throw e;
+      await p.request({ method: "wallet_addEthereumChain", params: [{ chainId: hexId, chainName: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency, rpcUrls: [DEPLOY.rpc], blockExplorerUrls: [DEPLOY.explorer] }] });
+    }
+  }
 
   async function connect() {
     setErr("");
@@ -55,24 +80,44 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
     try {
       setBusy("connect");
       const [a] = await p.request({ method: "eth_requestAccounts" }) as Address[];
-      const hexId = toHex(DEPLOY.chainId);
-      try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hexId }] }); }
-      catch { await p.request({ method: "wallet_addEthereumChain", params: [{ chainId: hexId, chainName: CHAIN.name, nativeCurrency: CHAIN.nativeCurrency, rpcUrls: [DEPLOY.rpc], blockExplorerUrls: [DEPLOY.explorer] }] }); }
+      if (!a) throw new Error("The wallet returned no account. Unlock it and try again.");
+      await ensureChain();
       setAccount(a);
       await refresh();
-    } catch (e) { setErr(e instanceof Error ? e.message.split("\n")[0] : "Could not connect"); }
+    } catch (e) { setErr(errText(e, "Could not connect to the wallet.")); }
     setBusy("");
   }
   useEffect(() => { setSt(null); setData(null); setDone([]); }, [vault]);
 
+  // follow account switches and disconnects in the wallet
+  useEffect(() => {
+    const p = eth() as (EIP1193Provider & { on?: (e: string, f: (x: unknown) => void) => void; removeListener?: (e: string, f: (x: unknown) => void) => void }) | undefined;
+    if (!p?.on) return;
+    const f = (x: unknown) => { const list = x as Address[]; setAccount(list?.[0] ?? null); };
+    p.on("accountsChanged", f);
+    return () => p.removeListener?.("accountsChanged", f);
+  }, []);
+
+  // keep balance and nonce current, e.g. after a deposit from another wallet
+  const refreshRef = useRef(refresh); refreshRef.current = refresh;
+  useEffect(() => {
+    if (!account) return;
+    const id = setInterval(() => { if (!document.hidden) refreshRef.current().catch(() => {}); }, 12000);
+    return () => clearInterval(id);
+  }, [account]);
+  const [reloading, setReloading] = useState(false);
+  const reload = async () => { setReloading(true); setErr(""); try { await refresh(); } catch (e) { setErr(errText(e, "Could not read Robinhood Chain.")); } setReloading(false); };
+
   async function send(label: string, fn: () => Promise<Hex>) {
     setErr(""); setBusy(label);
     try {
+      await ensureChain();
       const hash = await fn();
-      await pub().waitForTransactionReceipt({ hash });
+      const r = await pub().waitForTransactionReceipt({ hash });
+      if (r.status !== "success") throw new Error(`Transaction reverted on chain: ${hash}`);
+      await refresh().catch(() => {});
       setDone((d) => [{ label, hash }, ...d]);
-      await refresh();
-    } catch (e) { setErr(e instanceof Error ? e.message.split("\n")[0] : "Transaction failed"); }
+    } catch (e) { setErr(errText(e, "Transaction failed.")); }
     setBusy("");
   }
 
@@ -95,6 +140,8 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
   const sendEth = () => {
     let v: bigint; try { v = parseEther(amount || "0"); } catch { setErr("Amount is not a number."); return; }
     if (v <= 0n) { setErr("Enter an amount."); return; }
+    if (!isAddress(to)) { setErr("Recipient is not a valid address."); return; }
+    if (st && v > st.balance) { setErr(`The vault holds ${formatEther(st.balance)} ETH.`); return; }
     execute(`Sent ${amount} ETH`, to, v, "0x");
   };
   const sendDecoded = () => execute("Decoded transaction executed", tx.to, BigInt(tx.value || "0"), (tx.data || "0x") as Hex);
@@ -109,7 +156,7 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
         <div className="key-display">
           <div><span>VAULT ADDRESS · {st.exists ? "DEPLOYED" : "NOT CREATED YET"}</span><b className="mono">{short(st.address, 10, 8)}</b>
             <small><button className="linkbtn" onClick={() => { navigator.clipboard.writeText(st.address); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <><Check size={12}/> copied</> : <><Copy size={12}/> copy</>}</button> · <a href={ex(st.address, "address")} target="_blank" rel="noreferrer">explorer <ExternalLink size={11}/></a></small></div>
-          <div><span>BALANCE · NONCE · POLICY</span><b className="mono">{formatEther(st.balance)} ETH</b><small>nonce {st.nonce.toString()} · policy v{st.policyVersion.toString()}</small></div>
+          <div><span>BALANCE · NONCE · POLICY</span><b className="mono">{formatEther(st.balance)} ETH</b><small>nonce {st.nonce.toString()} · policy v{st.policyVersion.toString()} · <button className="linkbtn" onClick={reload} disabled={reloading} aria-label="Refresh vault state"><RefreshCw size={11} className={reloading ? "spin" : ""}/> refresh</button></small></div>
         </div>
         <p className="receipt-note">The address is fixed by your public keys, so you can fund it before it exists. Gas paid by {short(account)}.</p>
         {!st.exists
@@ -117,7 +164,9 @@ export function OnchainVault({ vault, tx, onAddress }: { vault: PQVault; tx: Tx;
           : <>
             <label className="eng-label" htmlFor="sendto">Send ETH from the vault</label>
             <div className="eng-row"><input id="sendto" className="eng-input mono" placeholder="0x… recipient" value={to} onChange={(e) => setTo(e.target.value.trim())} spellCheck={false}/>
-              <input className="eng-input mono amt" placeholder="0.001" value={amount} onChange={(e) => setAmount(e.target.value.trim())} inputMode="decimal"/></div>
+              <input className="eng-input mono amt" placeholder="0.001" value={amount} onChange={(e) => setAmount(e.target.value.trim().replace(",", "."))} inputMode="decimal" aria-label="Amount in ETH"/>
+              <button className="button button-light button-small" onClick={() => setAmount(formatEther(st.balance))} disabled={st.balance === 0n}>Max</button></div>
+            {st.balance === 0n && <p className="receipt-note">The vault is empty. Send ETH on Robinhood Chain to the address above; the balance updates on its own.</p>}
             <div className="eng-row"><button className="button button-dark" onClick={sendEth} disabled={!!busy}>{busy.startsWith("Sent") ? <Loader2 size={15} className="spin"/> : <Send size={14}/>} Sign with ML-DSA-65 and send</button>
               {isAddress(tx.to) && <button className="button button-light" onClick={sendDecoded} disabled={!!busy}>Execute the decoded transaction</button>}</div>
             <p className="receipt-note">Each send is checked on chain by the ML-DSA-65 verifier (about 5.3M gas). The signature covers chain, vault, nonce, policy version, recipient, amount and calldata, so it runs once, exactly as signed.</p>

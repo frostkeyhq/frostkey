@@ -1,13 +1,13 @@
 "use client";
 // Live Phase 01 engine panels: offline PQ vault, calldata decoder, exposure scanner.
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, Download, Eye, EyeOff, Fingerprint, KeyRound, Loader2, LockKeyhole, ScanLine, ShieldAlert, ShieldCheck, Trash2, TriangleAlert, Wifi, WifiOff } from "lucide-react";
 import { isAddress, type Hex } from "viem";
 import { deriveVault, isValidPhrase, newPhrase, normalize, short, signIntent, signRotation, wipe, type PQVault } from "@/lib/engine/keys";
 import { decodeCalldata, SAMPLES, type Decoded } from "@/lib/engine/decoder";
 import type { ScanResult } from "@/lib/engine/scanner";
 import { VAULT_LIVE } from "@/lib/chain";
-import { OnchainVault } from "@/components/engine/onchain";
+import { OnchainVault, type VaultLive } from "@/components/engine/onchain";
 
 export type Tx = { to: string; value: string; data: string };
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -27,13 +27,18 @@ export function VaultPanel({ tx }: { tx: Tx }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [vaultAddr, setVaultAddr] = useState(ZERO);
+  const [live, setLive] = useState<VaultLive | null>(null);
   const [sig, setSig] = useState<ReturnType<typeof signIntent> | null>(null);
   const [rot, setRot] = useState<{ ms: number; bytes: number; ok: boolean } | null>(null);
   const words = useMemo(() => normalize(phrase).split(" ").filter(Boolean), [phrase]);
   const valid = words.length === 24 && isValidPhrase(phrase);
 
   useEffect(() => () => wipe(vault), [vault]);
-  const reset = () => { wipe(vault); setVault(null); setSig(null); setRot(null); };
+  const reset = () => { wipe(vault); setVault(null); setSig(null); setRot(null); setLive(null); };
+
+  // nonce and policy version: live values once the vault panel has read the chain, otherwise those of a new vault
+  const livePair = () => (live && live.address.toLowerCase() === vaultAddr.toLowerCase() ? live : { nonce: 0n, policyVersion: 1n });
+  const onLive = useCallback((v: VaultLive) => { setLive(v); setVaultAddr((cur) => { if (cur.toLowerCase() !== v.address.toLowerCase()) setSig(null); return v.address; }); }, []);
 
   async function derive() {
     setErr(""); setBusy(true); reset();
@@ -46,18 +51,18 @@ export function VaultPanel({ tx }: { tx: Tx }) {
     try {
       if (!isAddress(tx.to)) throw new Error("Set a valid 'to' address in the decoder first.");
       if (!isAddress(vaultAddr)) throw new Error("Vault address is not a valid address.");
-      setSig(signIntent(vault, { chainId: 4663, vault: vaultAddr as Hex, nonce: 0n, policyVersion: 1n, to: tx.to as Hex, value: BigInt(tx.value || "0"), data: (tx.data || "0x") as Hex }));
+      setSig(signIntent(vault, { chainId: 4663, vault: vaultAddr as Hex, nonce: livePair().nonce, policyVersion: livePair().policyVersion, to: tx.to as Hex, value: BigInt(tx.value || "0"), data: (tx.data || "0x") as Hex }));
     } catch (e) { setErr(e instanceof Error ? e.message : "Signing failed"); }
   }
   function testRecovery() {
     if (!vault) return;
     const t = performance.now();
-    const r = signRotation(vault, (isAddress(vaultAddr) ? vaultAddr : ZERO) as Hex, vault.mlCommitment, 2n);
+    const r = signRotation(vault, (isAddress(vaultAddr) ? vaultAddr : ZERO) as Hex, vault.mlCommitment, livePair().policyVersion);
     setRot({ ms: Math.round(performance.now() - t), bytes: r.signatureBytes, ok: r.verified });
   }
   function exportSigned() {
     if (!vault || !sig) return;
-    const body = { format: "frostkey-signed-intent/v1", chainId: 4663, vault: vaultAddr, nonce: "0", policyVersion: "1", to: tx.to, value: tx.value || "0", data: tx.data || "0x", digest: sig.digest, algorithm: "ML-DSA-65", context: "FROSTKEY_V1_TX", publicKey: "0x" + Array.from(vault.mlPublicKey, (b) => b.toString(16).padStart(2, "0")).join(""), signature: sig.signature };
+    const body = { format: "frostkey-signed-intent/v1", chainId: 4663, vault: vaultAddr, nonce: livePair().nonce.toString(), policyVersion: livePair().policyVersion.toString(), to: tx.to, value: tx.value || "0", data: tx.data || "0x", digest: sig.digest, algorithm: "ML-DSA-65", context: "FROSTKEY_V1_TX", publicKey: "0x" + Array.from(vault.mlPublicKey, (b) => b.toString(16).padStart(2, "0")).join(""), signature: sig.signature };
     const url = URL.createObjectURL(new Blob([JSON.stringify(body, null, 2)], { type: "application/json" }));
     const a = document.createElement("a"); a.href = url; a.download = `frostkey-signed-${sig.digest.slice(2, 10)}.json`; a.click(); URL.revokeObjectURL(url);
   }
@@ -88,11 +93,11 @@ export function VaultPanel({ tx }: { tx: Tx }) {
       <div className="eng-sub"><h3>Sign the decoded transaction</h3><p>Signs the intent in the decoder (chain 4663) with ML-DSA-65 and verifies it locally.</p></div>
       <label className="eng-label" htmlFor="vaultaddr">Vault contract address</label>
       <input id="vaultaddr" className="eng-input mono" value={vaultAddr} onChange={(e) => { setVaultAddr(e.target.value.trim()); setSig(null); }} spellCheck={false}/>
-      <p className="receipt-note">{VAULT_LIVE ? "Filled in with your vault's address once you connect below. Offline signing here uses nonce 0; the vault panel below signs with the live nonce." : "The Frostkey vault contract is not deployed yet, so the zero address is a placeholder."} The signature binds chain, vault, nonce, policy version, target, value and calldata hash.</p>
+      <p className="receipt-note">{VAULT_LIVE ? (live ? `Your vault, nonce ${live.nonce} and policy v${live.policyVersion} read from Robinhood Chain.` : "Connect below to fill in your vault's address and its live nonce; until then this signs for nonce 0.") : "The Frostkey vault contract is not deployed yet, so the zero address is a placeholder."} The signature binds chain, vault, nonce, policy version, target, value and calldata hash.</p>
       <div className="eng-row"><button className="button button-dark" onClick={sign}>Sign with ML-DSA-65 <ArrowRight size={15}/></button><button className="button button-light" onClick={testRecovery}>Test SLH-DSA recovery</button><button className="button button-light" onClick={() => { reset(); setPhrase(""); setPass(""); }}><Trash2 size={14}/> Wipe</button></div>
       {sig && <div className="receipt-result eng-block"><div><Check size={15}/> SIGNED · {sig.verified ? "VERIFIED LOCALLY" : "VERIFY FAILED"}</div><span className="mono">digest {short(sig.digest, 10, 8)} · {sig.signatureBytes.toLocaleString()} B signature</span><button className="button button-light button-small" onClick={exportSigned}><Download size={13}/> Export signed JSON</button></div>}
       {rot && <div className="receipt-result eng-block"><div><ShieldCheck size={15}/> SLH-DSA ROTATION SIGNATURE · {rot.ok ? "VERIFIED" : "FAILED"}</div><span className="mono">{rot.bytes.toLocaleString()} B · {rot.ms} ms</span></div>}
-      {VAULT_LIVE && <OnchainVault vault={vault} tx={tx} onAddress={(a) => { setVaultAddr(a); setSig(null); }}/>}
+      {VAULT_LIVE && <OnchainVault vault={vault} tx={tx} onLive={onLive}/>}
     </>}
     {err && <div className="eng-alert bad"><ShieldAlert size={15}/><span>{err}</span></div>}
     <p className="demo-warning">{VAULT_LIVE ? "Phase 01 vault: internally reviewed, not independently audited. Start with small amounts." : "Phase 01 engine, internally reviewed. The vault contract is not deployed yet."}</p>

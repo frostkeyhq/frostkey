@@ -23,7 +23,15 @@ export type ScanResult =
   | { type: "evm"; address: string; verdict: Verdict; chains: ChainResult[]; notes: string[]; checkedAt: string }
   | { type: "btc"; address: string; verdict: Verdict; script: string; txCount: number; spentOutputs: number; balanceSat: number; source: string; notes: string[]; checkedAt: string };
 
-async function rpc(url: string, method: string, params: unknown[]) {
+// public RPCs rate-limit bursts: retry twice with a short backoff before calling a chain unreachable
+async function rpc(url: string, method: string, params: unknown[]): Promise<string> {
+  let last: unknown;
+  for (let i = 0; i < 3; i++) {
+    try { return await rpcOnce(url, method, params); } catch (e) { last = e; await new Promise((r) => setTimeout(r, 300 * (i + 1))); }
+  }
+  throw last;
+}
+async function rpcOnce(url: string, method: string, params: unknown[]) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(7000), cache: "no-store" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
@@ -52,12 +60,13 @@ export async function scanEvm(input: string): Promise<ScanResult> {
   if (!okc.length) verdict = "unknown";
   else if (okc.some((c) => c.exposed)) verdict = "exposed";
   else if (okc.some((c) => c.kind === "contract")) verdict = "contract";
-  else verdict = "not-seen";
+  // "no exposure" is only a verdict if every chain answered; a silent chain could hold the exposing transaction
+  else verdict = chains.every((c) => c.ok) ? "not-seen" : "unknown";
   if (verdict === "exposed") notes.push("This address has signed at least one transaction, so its ECDSA public key can be recovered from public chain data. A future quantum computer running Shor's algorithm could derive the private key from it.", "Move long-term holdings to a fresh key, or to a post-quantum vault once one is deployed.");
   if (verdict === "not-seen") notes.push("No outgoing transaction was found on the chains checked. The public key may still be exposed by off-chain signatures (permits, logins, messages) or activity on other chains.");
   if (verdict === "contract") notes.push(`This is a contract on ${okc.filter((c) => c.kind === "contract").map((c) => c.chain).join(", ")}, which has no private key of its own. Its safety depends on the keys that control it (owners, signers).`);
   if (okc.some((c) => c.kind === "eoa-7702")) notes.push("EIP-7702 delegation detected: the account runs contract code but the original ECDSA key can still sign for it.");
-  if (chains.some((c) => !c.ok)) notes.push("Some chains did not answer; the verdict covers only the chains that did.");
+  if (chains.some((c) => !c.ok)) notes.push(`${chains.filter((c) => !c.ok).map((c) => c.chain).join(", ")} did not answer. ${verdict === "unknown" ? "No exposure was seen on the chains that did, but that is not a clean result; scan again in a moment." : "The verdict above is already certain from the chains that answered."}`);
   return { type: "evm", address, verdict, chains, notes, checkedAt: new Date().toISOString() };
 }
 

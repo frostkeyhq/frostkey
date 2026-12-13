@@ -17,7 +17,7 @@ npx hardhat test                             # 11 vault checks, signed by the re
 FORK=1 npx hardhat test test/fork.test.js    # the vault against the verifiers live on Robinhood Chain
 ```
 
-Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 2.5.0): engine **16 passed**, vault **11 passed**, fork against the live verifiers **1 passed**, browser end-to-end on a fork **8 passed**, 0 failed.
+Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 2.5.0): engine **16 passed**, vault **11 passed**, fork against the live verifiers **1 passed**, browser end-to-end on a fork **19 passed**, live site audit **64 passed**, 0 failed.
 
 ## Scope and results
 
@@ -47,7 +47,8 @@ Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 
 | 15 | Key changes only through a signed `execute()`; every key change voids older signatures | `vault.test.js` | Pass |
 | 16 | The SLH-DSA recovery key (FIPS 205, verifier `0x5eaD…3021`) replaces the primary key with the engine's `signRotation` digest; swapped data addresses and replays are rejected | `vault.test.js`, `fork.test.js` | Pass |
 | 17 | Neither the implementation nor a created vault can be initialized twice | `vault.test.js` | Pass |
-| 18 | In the browser: predict address, fund, create, send twice with live nonces | `chain/scripts/e2e-app.mjs` | Pass |
+| 18 | In the browser, on a fork holding the live factory: wallet rejections and pending requests explained, chain switch, predict, create, outside deposit picked up, bad recipient and over-balance refused, send, Max withdrawal, live nonce in the offline signer | `chain/scripts/e2e-app.mjs` (19 checks) | Pass |
+| 19 | The live site: every page, API, link, image and video, scanner (EVM, contract, unused, Bitcoin, invalid), decoder samples and garbage input, key generation, 25th word, signing, export, SLH-DSA recovery, wipe, wallet error paths, mobile layout | `scripts/audit-site.mjs` (64 checks) | Pass |
 
 ## Design notes checked by reading the code
 

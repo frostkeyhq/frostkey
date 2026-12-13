@@ -173,7 +173,7 @@ function Measured() {
       <div className="cell"><p className="big">3,309 B</p><h3>ML-DSA-65 signature</h3><p>Every intent, signed and verified in the browser.</p></div>
       <div className="cell"><p className="big">1,952 B</p><h3>Signing public key</h3><p>FIPS 204, security category 3.</p></div>
       <div className="cell"><p className="big">5</p><h3>Chains per scan</h3><p>Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin, in parallel.</p></div>
-      <div className="cell"><p className="big">36 / 36</p><h3>Review checks passing</h3><p>Engine, vault contract and a browser run on a Robinhood Chain fork, incl. the BIP-39 vector. <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">Rerun them yourself</a>.</p></div>
+      <div className="cell"><p className="big">111 / 111</p><h3>Review checks passing</h3><p>Engine, vault contract, the vault UI on a Robinhood Chain fork and every button on this site. <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">Rerun them yourself</a>.</p></div>
     </div>
   </section>;
 }
@@ -203,16 +203,16 @@ function Pricing() {
     <div className="split"><div><span className="tag"><i/>Pricing</span><h2 className="l">Free to use.<br/>More for holders.</h2></div>
       <p className="sub r">Everything that runs today is free. Holding ${T} in your own wallet will unlock hosted extras as later phases ship. No payment, no staking, no lock; sell below the threshold and the plan steps down.</p></div>
     <div className="grid g3 pricing">{corners(3)}
-      <div className="cell"><h3>Community</h3><p className="pr">0 <small>${T} needed</small></p><ul><li>Offline post-quantum keys and decoder</li><li>Exposure scanner, five chains</li><li>{BRAND.slug}-cli on npm</li><li>MCP with your own model key (Phase 03)</li></ul><a className="b line pick" href="/app">Start free</a></div>
-      <div className="cell hl"><h3>Pro</h3><p className="pr">500K <small>${T} held</small></p><ul><li>Hosted AI key with a daily quota (Phase 03)</li><li>10 sponsored post-quantum relayer transactions a day, once the vault contract is live</li><li>Priority on the hosted MCP server (Phase 03)</li></ul><span className="b dark pick lock">Unlocks when ${T} launches</span></div>
-      <div className="cell"><h3>Sovereign</h3><p className="pr">2M <small>${T} held</small></p><ul><li>Everything in Pro, without limits</li><li>24/7 cloud Guardian agent (Phase 02)</li><li>Unlimited sponsored relayer transactions</li><li>Early access to new phases</li></ul><span className="b line pick lock">Unlocks when ${T} launches</span></div>
+      <div className="cell"><h3>Community</h3><p className="pr">0 <small>${T} needed</small></p><ul><li>Offline post-quantum keys and decoder</li><li>Your own vault on Robinhood Chain (you pay the gas)</li><li>Exposure scanner, five chains</li><li>{BRAND.slug}-cli on npm</li><li>MCP with your own model key (Phase 03)</li></ul><a className="b line pick" href="/app">Start free</a></div>
+      <div className="cell hl"><h3>Pro</h3><p className="pr">500K <small>${T} held</small></p><ul><li>Hosted AI key with a daily quota (Phase 03)</li><li>10 sponsored vault transactions a day, once the relayer ships (not built yet)</li><li>Priority on the hosted MCP server (Phase 03)</li></ul><span className="b dark pick lock">Unlocks when ${T} launches</span></div>
+      <div className="cell"><h3>Sovereign</h3><p className="pr">2M <small>${T} held</small></p><ul><li>Everything in Pro, without limits</li><li>24/7 cloud Guardian agent (Phase 02)</li><li>Unlimited sponsored vault transactions (relayer not built yet)</li><li>Early access to new phases</li></ul><span className="b line pick lock">Unlocks when ${T} launches</span></div>
     </div>
     <p className="fine below">Proposed model. Only Community features run today; the rest ship with the phases named. Thresholds can change before release. Holding ${T} gives access to software features only; it is not an investment and carries no claim on anything.</p>
   </section>;
 }
 
 const PHASES: [string, string, string, string, string[], string][] = [
-  ["ice-p1", "Phase 01 · live", "Core", "The engine on this page: post-quantum keys from your 24 words, the offline decoder, the exposure scanner and the CLI.", ["ML-DSA-65 + SLH-DSA keys in the browser", "Calldata decoder with drainer warnings", "Five-chain exposure scanner", `${BRAND.slug}-cli on npm`], "A round vault door carved into a glacier wall"],
+  ["ice-p1", "Phase 01 · live", "Core", "Post-quantum keys from your 24 words, a vault contract on Robinhood Chain that only moves funds with an ML-DSA-65 signature, the offline decoder, the exposure scanner and the CLI.", ["Vault contract live on Robinhood Chain, ML-DSA-65 checked on chain", "ML-DSA-65 + SLH-DSA keys in the browser", "Calldata decoder with drainer warnings", "Five-chain exposure scanner", `${BRAND.slug}-cli on npm`], "A round vault door carved into a glacier wall"],
   ["ice-p2", "Phase 02 · not built yet", "Guardian", "A scoped agent that watches your vault and acts only inside limits the vault contract enforces.", ["Scoped agent key with a daily cap, revocable by the main key", "Pre-signed escape transfer it can only broadcast", "x402 micro-payments from the capped key"], "A lone ice watchtower with a light at its top"],
   ["ice-p3", "Phase 03 · not built yet", "MCP", `${BRAND.name} tools inside Claude Code, Cursor and other MCP clients, with your own model key or a hosted one for holders.`, ["Community: your own model key, free", `Pro: hosted key with a daily quota`, "Sovereign: unlimited, plus the cloud Guardian"], "Layers of blue and white ice stacked in a glacier wall"],
 ];

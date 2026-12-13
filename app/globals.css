@@ -901,3 +901,4 @@ button.ca-pill:active { transform: scale(.98); }
 .onchain .key-display small svg,.onchain .linkbtn svg,.onchain a svg{display:inline-block;vertical-align:-1px}
 .onchain .linkbtn,.onchain a{display:inline-flex;align-items:center;gap:3px}
 .onchain .key-display b.mono{font-size:13px}
+.onchain .eng-row .button-small{align-self:stretch;min-height:42px;padding:0 14px}
