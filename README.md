@@ -27,6 +27,17 @@ npx frostkey-cli verify frostkey-signed-….json # check a signature exported fr
 
 The CLI is on npm as [`frostkey-cli`](https://www.npmjs.com/package/frostkey-cli) and on GitHub Packages as [`@frostkeyhq/frostkey-cli`](https://github.com/frostkeyhq/frostkey/pkgs/npm/frostkey-cli).
 
+## On chain
+
+| Contract | Address (Robinhood Chain, 4663) |
+|---|---|
+| FrostkeyFactory | [`0x37B122dC60C548da2B06224E65897C14833B1219`](https://robinhoodchain.blockscout.com/address/0x37B122dC60C548da2B06224E65897C14833B1219) · [Sourcify](https://repo.sourcify.dev/4663/0x37B122dC60C548da2B06224E65897C14833B1219) |
+| FrostkeyVault (implementation) | [`0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16`](https://robinhoodchain.blockscout.com/address/0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16) · [Sourcify](https://repo.sourcify.dev/4663/0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16) |
+| ML-DSA-65 verifier (shared) | [`0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7`](https://robinhoodchain.blockscout.com/address/0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7) |
+| SLH-DSA verifier (shared) | [`0x5eaD072121BE0aF10Bb40edb1498d65369033021`](https://robinhoodchain.blockscout.com/address/0x5eaD072121BE0aF10Bb40edb1498d65369033021) |
+
+Contracts and tests are in [`chain/`](chain). Not independently audited; start with small amounts.
+
 ## Run the site
 
 ```sh
@@ -36,6 +47,6 @@ npm run dev     # http://localhost:3000
 
 ## Status
 
-Phase 01 engine, reviewed internally with 16 reproducible checks: see [AUDIT.md](AUDIT.md). This is not a third-party audit. The vault contract is not deployed yet, so signed intents cannot be executed on-chain and nothing is held in custody. Nothing here is investment advice.
+Phase 01 engine, reviewed internally with 16 reproducible checks: see [AUDIT.md](AUDIT.md). This is not a third-party audit. The vault contract is live on Robinhood Chain (see On chain above) and has not had an independent audit. Nothing here is investment advice.
 
 MIT
