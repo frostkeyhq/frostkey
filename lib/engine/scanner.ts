@@ -62,7 +62,7 @@ export async function scanEvm(input: string): Promise<ScanResult> {
   else if (okc.some((c) => c.kind === "contract")) verdict = "contract";
   // "no exposure" is only a verdict if every chain answered; a silent chain could hold the exposing transaction
   else verdict = chains.every((c) => c.ok) ? "not-seen" : "unknown";
-  if (verdict === "exposed") notes.push("This address has signed at least one transaction, so its ECDSA public key can be recovered from public chain data. A future quantum computer running Shor's algorithm could derive the private key from it.", "Move long-term holdings to a fresh key, or to a post-quantum vault once one is deployed.");
+  if (verdict === "exposed") notes.push("This address has signed at least one transaction, so its ECDSA public key can be recovered from public chain data. A future quantum computer running Shor's algorithm could derive the private key from it.", "Move long-term holdings to a fresh key, or to a post-quantum vault such as Frostkey's on Robinhood Chain.");
   if (verdict === "not-seen") notes.push("No outgoing transaction was found on the chains checked. The public key may still be exposed by off-chain signatures (permits, logins, messages) or activity on other chains.");
   if (verdict === "contract") notes.push(`This is a contract on ${okc.filter((c) => c.kind === "contract").map((c) => c.chain).join(", ")}, which has no private key of its own. Its safety depends on the keys that control it (owners, signers).`);
   if (okc.some((c) => c.kind === "eoa-7702")) notes.push("EIP-7702 delegation detected: the account runs contract code but the original ECDSA key can still sign for it.");

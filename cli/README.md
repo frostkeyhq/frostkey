@@ -24,6 +24,6 @@ Signed intents bind chain id, vault, nonce, policy version, target, value and `k
 
 ## Status
 
-Phase 01, unaudited. The Frostkey vault contract is not deployed yet, so signed intents cannot be executed on-chain. Keep `keygen` output offline and on paper.
+Phase 01, internally reviewed, not independently audited. The Frostkey vault contract is live on Robinhood Chain (factory `0x37B122dC60C548da2B06224E65897C14833B1219`); signed intents are executed from frostkey.org/app. Keep `keygen` output offline and on paper.
 
 MIT
