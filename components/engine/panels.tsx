@@ -6,6 +6,8 @@ import { isAddress, type Hex } from "viem";
 import { deriveVault, isValidPhrase, newPhrase, normalize, short, signIntent, signRotation, wipe, type PQVault } from "@/lib/engine/keys";
 import { decodeCalldata, SAMPLES, type Decoded } from "@/lib/engine/decoder";
 import type { ScanResult } from "@/lib/engine/scanner";
+import { VAULT_LIVE } from "@/lib/chain";
+import { OnchainVault } from "@/components/engine/onchain";
 
 export type Tx = { to: string; value: string; data: string };
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -86,13 +88,14 @@ export function VaultPanel({ tx }: { tx: Tx }) {
       <div className="eng-sub"><h3>Sign the decoded transaction</h3><p>Signs the intent in the decoder (chain 4663) with ML-DSA-65 and verifies it locally.</p></div>
       <label className="eng-label" htmlFor="vaultaddr">Vault contract address</label>
       <input id="vaultaddr" className="eng-input mono" value={vaultAddr} onChange={(e) => { setVaultAddr(e.target.value.trim()); setSig(null); }} spellCheck={false}/>
-      <p className="receipt-note">The Frostkey vault contract is not deployed yet, so the zero address is a placeholder. The signature binds chain, vault, nonce, policy version, target, value and calldata hash.</p>
+      <p className="receipt-note">{VAULT_LIVE ? "Filled in with your vault's address once you connect below. Offline signing here uses nonce 0; the vault panel below signs with the live nonce." : "The Frostkey vault contract is not deployed yet, so the zero address is a placeholder."} The signature binds chain, vault, nonce, policy version, target, value and calldata hash.</p>
       <div className="eng-row"><button className="button button-dark" onClick={sign}>Sign with ML-DSA-65 <ArrowRight size={15}/></button><button className="button button-light" onClick={testRecovery}>Test SLH-DSA recovery</button><button className="button button-light" onClick={() => { reset(); setPhrase(""); setPass(""); }}><Trash2 size={14}/> Wipe</button></div>
       {sig && <div className="receipt-result eng-block"><div><Check size={15}/> SIGNED · {sig.verified ? "VERIFIED LOCALLY" : "VERIFY FAILED"}</div><span className="mono">digest {short(sig.digest, 10, 8)} · {sig.signatureBytes.toLocaleString()} B signature</span><button className="button button-light button-small" onClick={exportSigned}><Download size={13}/> Export signed JSON</button></div>}
       {rot && <div className="receipt-result eng-block"><div><ShieldCheck size={15}/> SLH-DSA ROTATION SIGNATURE · {rot.ok ? "VERIFIED" : "FAILED"}</div><span className="mono">{rot.bytes.toLocaleString()} B · {rot.ms} ms</span></div>}
+      {VAULT_LIVE && <OnchainVault vault={vault} tx={tx} onAddress={(a) => { setVaultAddr(a); setSig(null); }}/>}
     </>}
     {err && <div className="eng-alert bad"><ShieldAlert size={15}/><span>{err}</span></div>}
-    <p className="demo-warning">Phase 01 engine, internally audited. Test with small amounts first; the vault contract is not deployed yet.</p>
+    <p className="demo-warning">{VAULT_LIVE ? "Phase 01 vault: internally reviewed, not independently audited. Start with small amounts." : "Phase 01 engine, internally reviewed. The vault contract is not deployed yet."}</p>
   </section>;
 }
 

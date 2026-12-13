@@ -1,0 +1,11 @@
+{
+  "product": "Frostkey",
+  "chainId": 4663,
+  "chainName": "Robinhood Chain",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "factory": null,
+  "implementation": null,
+  "mldsa": "0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7",
+  "slhdsa": "0x5eaD072121BE0aF10Bb40edb1498d65369033021"
+}

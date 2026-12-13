@@ -1,8 +1,8 @@
 # Frostkey Phase 01: internal review
 
-**What this is:** a review of the Phase 01 engine by the Frostkey team, written so anyone can rerun every check. **What it is not:** an independent third-party audit. There is no vault contract yet, so there is no smart-contract audit either.
+**What this is:** a review of the Phase 01 engine and the vault contract by the Frostkey team, written so anyone can rerun every check. **What it is not:** an independent third-party audit.
 
-Date: December 2026 · Engine: `lib/engine/` (`keys.ts`, `decoder.ts`, `scanner.ts`) · Package: [`frostkey-cli@0.1.0`](https://www.npmjs.com/package/frostkey-cli)
+Date: December 2026 · Engine: `lib/engine/` (`keys.ts`, `decoder.ts`, `scanner.ts`) · Contracts: `chain/contracts/` (`FrostkeyVault.sol`, `FrostkeyFactory.sol`) · Package: [`frostkey-cli@0.1.0`](https://www.npmjs.com/package/frostkey-cli)
 
 ## Reproduce it
 
@@ -11,9 +11,13 @@ git clone https://github.com/frostkeyhq/frostkey && cd frostkey/cli
 npm install && npm run build
 node --test test/*.test.mjs                  # 15 offline checks
 FROSTKEY_NET=1 node --test test/cli.test.mjs # adds the live scanner check
+
+cd ../chain && npm install
+npx hardhat test                             # 11 vault checks, signed by the real engine
+FORK=1 npx hardhat test test/fork.test.js    # the vault against the verifiers live on Robinhood Chain
 ```
 
-Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 2.5.0): **16 passed, 0 failed**.
+Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 2.5.0): engine **16 passed**, vault **11 passed**, fork against the live verifiers **1 passed**, browser end-to-end on a fork **8 passed**, 0 failed.
 
 ## Scope and results
 
@@ -30,6 +34,21 @@ Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 
 | 9 | The scanner reads live chains | A known exposed address returns `exposed`; an unused address returns `not-seen` on Robinhood Chain | `cli.test.mjs` (network) | Pass |
 | 10 | Signed intents can be checked offline | `frostkey verify` accepts a signed intent and rejects one with a changed target | `cli.test.mjs` | Pass |
 
+## Vault contract
+
+`FrostkeyVault` is a smart account with no owner address, no admin and no upgrade. Funds move only through `execute(to, value, data, sig)`, which recomputes the exact digest the browser signs and checks the ML-DSA-65 signature with the verifier already live on Robinhood Chain (`0xC5Eb…B7B7`, FIPS 204). Any wallet can submit the transaction and pay gas; it gains no power over the vault. `FrostkeyFactory` stores the key data and creates each vault as an EIP-1167 clone at an address fixed by its keys, so a vault can be funded before it exists and nobody can claim that address with other keys.
+
+| # | Property | Test | Result |
+|---|---|---|---|
+| 11 | The contract's digest equals the browser engine's `intentDigest` | `vault.test.js` | Pass |
+| 12 | ETH and ERC-20 move with an engine signature submitted by any wallet (about 5.3M gas per call) | `vault.test.js`, `fork.test.js` | Pass |
+| 13 | Rejected: replay, changed amount, recipient or calldata, a flipped signature byte, the 25th-word key, a signature without the Frostkey context, an empty signature | `vault.test.js` | Pass |
+| 14 | A failed inner call reverts everything and keeps the nonce; re-entry from the called contract is blocked | `vault.test.js` | Pass |
+| 15 | Key changes only through a signed `execute()`; every key change voids older signatures | `vault.test.js` | Pass |
+| 16 | The SLH-DSA recovery key (FIPS 205, verifier `0x5eaD…3021`) replaces the primary key with the engine's `signRotation` digest; swapped data addresses and replays are rejected | `vault.test.js`, `fork.test.js` | Pass |
+| 17 | Neither the implementation nor a created vault can be initialized twice | `vault.test.js` | Pass |
+| 18 | In the browser: predict address, fund, create, send twice with live nonces | `chain/scripts/e2e-app.mjs` | Pass |
+
 ## Design notes checked by reading the code
 
 - Derivation: BIP-39 seed → HKDF-SHA512 with salt `frostkey/pq-vault/v1` and separate info strings for each key type, so the two keys never share seed material.
@@ -38,7 +57,9 @@ Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 
 
 ## Known limitations
 
-- **No vault contract is deployed.** Signed intents are real ML-DSA-65 signatures over a digest a contract can recompute, but nothing on-chain executes them yet. Nothing is in custody today.
+- **The vault contract has not had an independent audit.** Start with small amounts. Its deployment, if made, is recorded in `lib/chain/deploy-4663.json` and verified on Sourcify.
+- The recovery key comes from the same 24 words as the signing key. It protects against lattice signatures being broken, not against a stolen phrase.
+- Each ML-DSA-65 check costs about 5.3M gas. The verifiers are shared, stateless contracts deployed by the Clavys project; Frostkey does not control them and they have no owner.
 - JavaScript cannot guarantee that memory is cleared: `wipe()` zeroes the buffers it owns, but copies made by the browser or the garbage collector are out of reach.
 - `@noble/post-quantum` is not constant-time against an attacker who can run code on the same machine. Use a clean device for real keys.
 - The scanner relies on public RPC endpoints; a lying RPC can return a wrong verdict.
@@ -46,4 +67,4 @@ Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 
 
 ## Next
 
-An independent review of the vault contract before it holds funds.
+An independent review of the vault contract.

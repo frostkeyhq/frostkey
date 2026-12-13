@@ -21,3 +21,18 @@ jobs:
       - run: npm run build
       - run: npm test
         env: { FROSTKEY_NET: "1" }
+  vault:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: cli
+      - run: npm install --no-audit --no-fund
+        working-directory: chain
+      - run: npx hardhat test
+        working-directory: chain
+      - run: npx hardhat test test/fork.test.js
+        working-directory: chain
+        env: { FORK: "1" }

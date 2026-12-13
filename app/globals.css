@@ -891,3 +891,13 @@ button.ca-pill:active { transform: scale(.98); }
 @media (max-width: 900px) and (min-width: 681px) { .ca-pill .ca-addr, .ca-pill .soon-text { display: none; } .ca-pill.soon::after { content: "Soon"; } .ca-buy { display: none; } .nav-links { gap: 12px; margin-right: 4px; } .nav-links a { font-size: 10.5px; } .nav-actions { gap: 6px; } .topbar.in-app .back-link { font-size: 0; gap: 0; } }
 @media (max-width: 780px) and (min-width: 681px) { .nav-actions > .social-links { display: none; } .nav-links { gap: 10px; } }
 @media (max-width: 780px) and (min-width: 681px) { .topbar.in-app .nav-cta { display: none; } }
+.onchain{margin-top:22px;padding-top:18px;border-top:1px solid rgba(14,33,72,.12)}
+.onchain .eng-row .eng-input{flex:1 1 220px;margin:0}
+.onchain .eng-row .eng-input.amt{flex:0 0 110px}
+.onchain .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.onchain a{color:inherit}
+.onchain .eng-row{margin-top:8px}
+.onchain .key-display small{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.onchain .key-display small svg,.onchain .linkbtn svg,.onchain a svg{display:inline-block;vertical-align:-1px}
+.onchain .linkbtn,.onchain a{display:inline-flex;align-items:center;gap:3px}
+.onchain .key-display b.mono{font-size:13px}
