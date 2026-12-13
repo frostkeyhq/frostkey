@@ -8,9 +8,8 @@ import { BRAND } from "@/lib/brand";
 import { DEPLOY } from "@/lib/chain";
 import { BrandMark } from "@/components/brand-mark";
 import { DecoderPanel, ScannerForm, type Tx } from "@/components/engine/panels";
-import { useToken } from "@/components/token-bar";
+import { NavSocials, useToken } from "@/components/token-bar";
 
-const X = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>;
 const Mk = ({ x, y }: { x: string; y: string }) => <i className="mk" style={{ left: x, top: y }} aria-hidden="true"/>;
 const corners = (cols: number) => Array.from({ length: cols + 1 }, (_, i) => `${(i / cols) * 100}%`).flatMap((x) => [<Mk key={`t${x}`} x={x} y="0"/>, <Mk key={`b${x}`} x={x} y="100%"/>]);
 const short = (a: string) => a.slice(0, 6) + "…" + a.slice(-4);
@@ -26,7 +25,7 @@ function Nav() {
   return <nav className="nav wrap">
     <a className="brand" href="/"><span className="logotile"><BrandMark size={30}/></span>{BRAND.name}</a>
     <div className="tabs"><a className="on" href="#top">Overview</a><a href="#standards">Standards</a><a href="#how">How it works</a><a href="#scan">Scanner</a><a href="#decode">Decoder</a><a href="#roadmap">Roadmap</a><a href="#pricing">Pricing</a><a href="#token">Token</a></div>
-    <div className="navr"><CaPill/>{BRAND.x ? <a className="xbtn" href={BRAND.x} aria-label={`${BRAND.name} on X`}><X/></a> : null}<a className="b solid" href="/app">Open the app</a></div>
+    <div className="navr"><CaPill/><NavSocials/><a className="b solid" href="/app">Open the app</a></div>
   </nav>;
 }
 
@@ -246,6 +245,7 @@ function Foot() {
     <div className="wrap footin"><div><span className="tag light"><i/>Start today</span><h2>Freeze what you<br/>can&apos;t afford to lose.</h2></div>
       <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div></div>
     <div className="wrap legal"><a className="brand" href="/"><span className="logotile"><BrandMark size={24}/></span>{BRAND.name}</a>
+      <span className="footsoc"><NavSocials/></span>
       <span>Robinhood Chain · post-quantum keys · Phase 01 engine, <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">internal review with reproducible checks</a>, not a third-party audit. Vault contract live, not independently audited. Not financial advice.</span></div>
   </footer>;
 }

@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/ML--DSA--65%20%C2%B7%20SLH--DSA--128s-NIST%20FIPS%20204%2F205-0E2148" alt="NIST FIPS 204, 205">
   <img src="https://img.shields.io/badge/Robinhood%20Chain-4663-0E2148" alt="Robinhood Chain 4663">
 </p>
-<p align="center"><a href="https://frostkey.org">frostkey.org</a> · <a href="https://www.npmjs.com/package/frostkey-cli">npm frostkey-cli</a> · <a href="https://github.com/frostkeyhq/frostkey/pkgs/npm/frostkey-cli">GitHub Packages</a></p>
+<p align="center"><a href="https://frostkey.org">frostkey.org</a> · <a href="https://x.com/frostkeyvault">X @frostkeyvault</a> · <a href="https://www.npmjs.com/package/frostkey-cli">npm frostkey-cli</a> · <a href="https://github.com/frostkeyhq/frostkey/pkgs/npm/frostkey-cli">GitHub Packages</a></p>
 
 Every wallet that has ever sent a transaction has published its ECDSA public key. A large enough quantum computer turns that public key back into the private key. Frostkey starts with the part that matters first: the keys.
 

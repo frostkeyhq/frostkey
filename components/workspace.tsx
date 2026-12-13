@@ -8,6 +8,7 @@ import { DecoderPanel, ScannerForm, VaultPanel, type Tx } from "@/components/eng
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/brand-mark";
 import { DEPLOY } from "@/lib/chain";
+import { NavSocials } from "@/components/token-bar";
 
 export default function Workspace() {
   const [tab, setTab] = useState<"vault" | "scan">("vault");
@@ -16,7 +17,7 @@ export default function Workspace() {
   return <div className="gl wsg">
     <header className="wsg-band"><div className="ice" aria-hidden="true"/><div className="frost" aria-hidden="true"/>
       <nav className="nav wrap"><a className="brand" href="/"><span className="logotile"><BrandMark size={30}/></span>{BRAND.name}</a>
-        <div className="navr"><a className="b ghost" href="/"><ArrowLeft size={14}/>&nbsp; Back to overview</a></div></nav>
+        <div className="navr"><NavSocials/><a className="b ghost" href="/"><ArrowLeft size={14}/>&nbsp; Back to overview</a></div></nav>
       <div className="wrap wsg-head"><span className="tag light"><i/>Phase 01 · live engine</span><h1>Your keys, in this tab.</h1>
         <p>Real BIP-39 → ML-DSA-65 + SLH-DSA key derivation, an offline calldata decoder and a live exposure scanner. Nothing you type leaves your browser except the address you scan.</p></div>
     </header>

@@ -5,7 +5,7 @@ export const BRAND = {
   slug: "frostkey",
   ticker: "FROST",
   domain: "frostkey.org",
-  x: "",
+  x: "https://x.com/frostkeyvault",
   github: "https://github.com/frostkeyhq/frostkey",
   npm: "https://www.npmjs.com/package/frostkey-cli",
 };

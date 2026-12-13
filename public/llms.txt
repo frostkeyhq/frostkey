@@ -22,5 +22,6 @@
 ## Links
 
 - App: https://frostkey.org/app
+- X: https://x.com/frostkeyvault
 - Source: https://github.com/frostkeyhq/frostkey (contracts in chain/)
 - CLI: https://www.npmjs.com/package/frostkey-cli

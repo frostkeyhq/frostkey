@@ -41,6 +41,15 @@ export function SocialLinks({ t, className = "social-links" }: { t: TokenInfo; c
   ))}</div>;
 }
 
+export function NavSocials() {
+  const t = useToken();
+  const links = { x: t.links.x ?? BRAND.x, github: t.links.github ?? BRAND.github, npm: t.links.npm ?? BRAND.npm };
+  return <>{(["x", "github", "npm"] as const).filter((k) => links[k]).map((k) => (
+    <a key={k} className="xbtn" href={links[k]!} target="_blank" rel="noopener noreferrer" aria-label={LABEL[k]} title={LABEL[k]}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={MARKS[k]} /></svg>
+    </a>))}</>;
+}
+
 export function CaPill({ t }: { t: TokenInfo }) {
   const [copied, setCopied] = useState(false);
   if (!t.ca) return <span className="ca-pill soon" title={`$${t.symbol} contract address`}><i>CA</i><span className="soon-text">Coming soon</span></span>;
