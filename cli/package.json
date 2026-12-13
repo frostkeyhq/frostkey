@@ -1,0 +1,25 @@
+{
+  "name": "frostkey-cli",
+  "version": "0.1.0",
+  "description": "Frostkey on the command line: post-quantum exposure scanner, calldata decoder, ML-DSA-65 signature verifier and offline key derivation for Robinhood Chain",
+  "type": "module",
+  "bin": { "frostkey": "bin/frostkey.mjs" },
+  "files": ["bin", "dist", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "rm -rf src/engine dist && mkdir -p src/engine && cp ../lib/engine/keys.ts ../lib/engine/decoder.ts ../lib/engine/scanner.ts src/engine/ && tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.8.0",
+    "@scure/bip39": "^2.5.0",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": { "typescript": "5.7.3", "@types/node": "^24" },
+  "license": "MIT",
+  "homepage": "https://frostkey.org",
+  "repository": { "type": "git", "url": "git+https://github.com/frostkeyhq/frostkey.git", "directory": "cli" },
+  "keywords": ["frostkey", "post-quantum", "ml-dsa", "slh-dsa", "fips-204", "fips-205", "robinhood-chain", "exposure-scanner", "calldata-decoder", "bip39"]
+}
