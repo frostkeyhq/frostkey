@@ -36,6 +36,8 @@ The CLI is on npm as [`frostkey-cli`](https://www.npmjs.com/package/frostkey-cli
 | ML-DSA-65 verifier (shared) | [`0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7`](https://robinhoodchain.blockscout.com/address/0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7) |
 | SLH-DSA verifier (shared) | [`0x5eaD072121BE0aF10Bb40edb1498d65369033021`](https://robinhoodchain.blockscout.com/address/0x5eaD072121BE0aF10Bb40edb1498d65369033021) |
 
+First vault on mainnet: [`0x9d8a…F41d`](https://robinhoodchain.blockscout.com/address/0x9d8a9e9c6779f0602fF3fe9BCB62a4F1F8EAF41d), created in [`0xc009…1399`](https://robinhoodchain.blockscout.com/tx/0xc009c8adb5a7ff47fc5e42247fea2b76919671ae5fd8d8493b9cd5cebb501399) (6.31M gas). First withdrawal authorized by an ML-DSA-65 signature and checked on chain: [`0x1a67…fa73`](https://robinhoodchain.blockscout.com/tx/0x1a6735f87f6bb2bc4b360ce56013b7c0c8e97b6e09b87c9d0859683f2e6bfa73) (0.0005 ETH, 5.26M gas).
+
 Contracts and tests are in [`chain/`](chain). Not independently audited; start with small amounts.
 
 ## Run the site
