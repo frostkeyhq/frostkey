@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { BRAND } from "./brand";
+import { DEPLOY } from "./chain";
 import { createPublicClient, getAddress, http, isAddress, formatUnits, parseAbi } from "viem";
 
 const DIR = path.resolve(/*turbopackIgnore: true*/ process.env.FROSTKEY_DATA || ".data");
@@ -101,6 +102,8 @@ export type PublicToken = {
   live: boolean; ca: string | null; symbol: string; buy: string | null; chart: string | null; explorer: string;
   links: { x: string | null; github: string | null; npm: string | null };
   burn: { dead: string; supply: string; pct: number; deadUrl: string } | null;
+  // the token is separate from the vault: the vault contracts are already live, the token is not
+  vault: { live: boolean; chainId: number; factory: string | null; implementation: string | null; explorer: string | null; sourcify: string | null; proof: string };
 };
 let cache: { at: number; v: PublicToken } | null = null, lastBurn: { ca: string; v: PublicToken["burn"] } | null = null;
 export async function publicView(): Promise<PublicToken> {
@@ -116,6 +119,12 @@ export async function publicView(): Promise<PublicToken> {
     live: !!c.ca, ca: c.ca || null, symbol: c.symbol, buy: c.ca && c.buy ? c.buy : null, chart: c.ca && c.chart ? c.chart : null, explorer: EXPLORER,
     links: { x: c.x || null, github: c.github || null, npm: c.npm && (await npmLive(c.npm)) ? c.npm : null },
     burn,
+    vault: {
+      live: !!DEPLOY.factory, chainId: DEPLOY.chainId, factory: DEPLOY.factory, implementation: DEPLOY.implementation,
+      explorer: DEPLOY.factory ? `${DEPLOY.explorer}/address/${DEPLOY.factory}` : null,
+      sourcify: DEPLOY.factory ? `https://repo.sourcify.dev/${DEPLOY.chainId}/${DEPLOY.factory}` : null,
+      proof: "https://frostkey.org/api/vault",
+    },
   };
   cache = { at: Date.now(), v }; return v;
 }

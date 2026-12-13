@@ -2,7 +2,7 @@
 import dep from "./deploy-4663.json";
 import type { Hex } from "viem";
 
-export type Deployment = { chainId: number; chainName: string; explorer: string; rpc: string; factory: Hex | null; implementation: Hex | null; mldsa: Hex; slhdsa: Hex; deployTx?: Hex; deployedAt?: string };
+export type Deployment = { chainId: number; chainName: string; explorer: string; rpc: string; factory: Hex | null; implementation: Hex | null; mldsa: Hex; slhdsa: Hex; deployTx?: Hex; block?: number; deployedAt?: string };
 export const DEPLOY = dep as Deployment;
 export const VAULT_LIVE = !!DEPLOY.factory;
 
