@@ -7,12 +7,12 @@
     "build": "hardhat compile"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@nomicfoundation/hardhat-chai-matchers": "2.1.2",
     "@nomicfoundation/hardhat-ethers": "3.0.8",
     "chai": "4.5.0",
     "ethers": "6.13.4",
     "hardhat": "2.22.17",
     "@noble/hashes": "1.5.0",
-    "@noble/post-quantum": "^0.7.1"
+    "@noble/post-quantum": "0.7.1"
   }
 }
