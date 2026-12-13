@@ -8,13 +8,13 @@ const geist = localFont({ src: [{ path: './fonts/geist-latin.woff2', weight: '10
 const geistMono = localFont({ src: [{ path: './fonts/geist-mono-latin.woff2', weight: '100 900' }, { path: './fonts/geist-mono-latin-ext.woff2', weight: '100 900' }], variable: '--font-geist-mono', display: 'swap' })
 
 const SITE = `https://${BRAND.domain}`
-const DESC = 'Post-quantum key custody, an offline transaction decoder and a live exposure scanner for Robinhood Chain.'
+const DESC = 'Post-quantum keys, an offline transaction decoder and a live exposure scanner for Robinhood Chain.'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: `${BRAND.name} — Post-Quantum Key Custody`,
+  title: `${BRAND.name} — Post-Quantum Keys`,
   description: DESC,
-  openGraph: { type: 'website', url: SITE, siteName: BRAND.name, title: `${BRAND.name} — Post-Quantum Key Custody`, description: DESC },
-  twitter: { card: 'summary_large_image', title: `${BRAND.name} — Post-Quantum Key Custody`, description: DESC },
+  openGraph: { type: 'website', url: SITE, siteName: BRAND.name, title: `${BRAND.name} — Post-Quantum Keys`, description: DESC },
+  twitter: { card: 'summary_large_image', title: `${BRAND.name} — Post-Quantum Keys`, description: DESC },
 }
 
 export const viewport: Viewport = {

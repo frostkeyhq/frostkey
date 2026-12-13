@@ -294,3 +294,9 @@
 .gl .viewer-in:fullscreen video { flex: 1; max-height: none; height: 100%; object-fit: contain; background: #08161c; }
 @keyframes glfade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gl .viewer { animation: none; } }
+.gl .herotext .status { margin: 14px auto 0; font-size: 12.5px; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 12px rgba(0, 20, 30, .5); }
+.gl .herotext .status b { font-weight: 600; color: #fff; margin-right: 5px; }
+.gl .herotext .status span { margin: 0 10px; opacity: .6; }
+.gl .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.gl .cell p a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.gl .herotext .status { display: inline-block; padding: 7px 14px; border-radius: 999px; background: rgba(8, 30, 52, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: none; }

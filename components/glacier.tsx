@@ -53,7 +53,8 @@ function Hero() {
       <span className="tag light"><i/>NIST post-quantum · Robinhood Chain</span>
       <h1>Freeze your keys{" "}<br/>before Q-Day.</h1>
       <p className="lede">When quantum computers can turn a public key back into a private key, every exposed wallet is open.{" "}<br/>{BRAND.name} derives NIST post-quantum keys from your 24 words, checks every transaction before you sign,{" "}<br/>and tells you which of your addresses are already exposed.</p>
-      <div className="ctas"><a className="b solid lg" href="/app">Create a vault</a><a className="b ghost lg" href="#scan">Scan your address</a></div>
+      <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div>
+      <p className="status"><b>Live now</b> keys, signing, decoder, scanner, CLI<span>·</span><b>Not deployed yet</b> the vault contract, so nothing is held on-chain</p>
       <Flow/>
     </div>
     <ul className="chains"><li className="lbl">Scans</li><li>Robinhood Chain</li><li className="sep"/><li>Ethereum</li><li className="sep"/><li>Base</li><li className="sep"/><li>Arbitrum</li><li className="sep"/><li>Bitcoin</li></ul>
@@ -118,7 +119,7 @@ function Viewer({ name, label, title, onClose }: { name: string; label: string; 
 function How() {
   const [open, setOpen] = useState<number | null>(null);
   return <section className="sec wrap" id="how">
-    <div className="split"><div><span className="tag"><i/>How it works · real recordings</span><h2 className="l">From exposed to protected<br/>in three steps.</h2></div>
+    <div className="split"><div><span className="tag"><i/>How it works · real recordings</span><h2 className="l">From exposed to ready<br/>in three steps.</h2></div>
       <p className="sub r">Recorded from the live app as it is today. The scan is live, the keys are real and the signature verifies. The phrase in the recording is a throwaway.</p></div>
     <div className="grid g3 steps">{corners(3)}
       {STEPS.map(([v, h, p, label], i) => <div key={v} className="step"><button className="shot vid" onClick={() => setOpen(i)} aria-label={`Play the ${h.toLowerCase()} demo larger`}><Loop name={v} label={label}/><span className="enlarge"><Maximize2 size={14}/> Watch larger</span></button>
@@ -169,7 +170,7 @@ function Measured() {
       <div className="cell"><p className="big">3,309 B</p><h3>ML-DSA-65 signature</h3><p>Every intent, signed and verified in the browser.</p></div>
       <div className="cell"><p className="big">1,952 B</p><h3>Signing public key</h3><p>FIPS 204, security category 3.</p></div>
       <div className="cell"><p className="big">5</p><h3>Chains per scan</h3><p>Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin, in parallel.</p></div>
-      <div className="cell"><p className="big">8 / 8</p><h3>CLI tests passing</h3><p>Including the official BIP-39 test vector.</p></div>
+      <div className="cell"><p className="big">16 / 16</p><h3>Review checks passing</h3><p>Including the official BIP-39 vector. <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">Rerun them yourself</a>.</p></div>
     </div>
   </section>;
 }
@@ -199,7 +200,7 @@ function Pricing() {
     <div className="split"><div><span className="tag"><i/>Pricing</span><h2 className="l">Free to use.<br/>More for holders.</h2></div>
       <p className="sub r">Everything that runs today is free. Holding ${T} in your own wallet will unlock hosted extras as later phases ship. No payment, no staking, no lock; sell below the threshold and the plan steps down.</p></div>
     <div className="grid g3 pricing">{corners(3)}
-      <div className="cell"><h3>Community</h3><p className="pr">0 <small>${T} needed</small></p><ul><li>Offline post-quantum vault and decoder</li><li>Exposure scanner, five chains</li><li>{BRAND.slug}-cli on npm</li><li>MCP with your own model key (Phase 03)</li></ul><a className="b line pick" href="/app">Start free</a></div>
+      <div className="cell"><h3>Community</h3><p className="pr">0 <small>${T} needed</small></p><ul><li>Offline post-quantum keys and decoder</li><li>Exposure scanner, five chains</li><li>{BRAND.slug}-cli on npm</li><li>MCP with your own model key (Phase 03)</li></ul><a className="b line pick" href="/app">Start free</a></div>
       <div className="cell hl"><h3>Pro</h3><p className="pr">500K <small>${T} held</small></p><ul><li>Hosted AI key with a daily quota (Phase 03)</li><li>10 sponsored post-quantum relayer transactions a day, once the vault contract is live</li><li>Priority on the hosted MCP server (Phase 03)</li></ul><span className="b dark pick lock">Unlocks when ${T} launches</span></div>
       <div className="cell"><h3>Sovereign</h3><p className="pr">2M <small>${T} held</small></p><ul><li>Everything in Pro, without limits</li><li>24/7 cloud Guardian agent (Phase 02)</li><li>Unlimited sponsored relayer transactions</li><li>Early access to new phases</li></ul><span className="b line pick lock">Unlocks when ${T} launches</span></div>
     </div>
@@ -208,7 +209,7 @@ function Pricing() {
 }
 
 const PHASES: [string, string, string, string, string[], string][] = [
-  ["ice-p1", "Phase 01 · live", "Core", "The engine on this page: post-quantum keys from your 24 words, the offline decoder, the exposure scanner and the CLI.", ["ML-DSA-65 + SLH-DSA vault in the browser", "Calldata decoder with drainer warnings", "Five-chain exposure scanner", `${BRAND.slug}-cli on npm`], "A round vault door carved into a glacier wall"],
+  ["ice-p1", "Phase 01 · live", "Core", "The engine on this page: post-quantum keys from your 24 words, the offline decoder, the exposure scanner and the CLI.", ["ML-DSA-65 + SLH-DSA keys in the browser", "Calldata decoder with drainer warnings", "Five-chain exposure scanner", `${BRAND.slug}-cli on npm`], "A round vault door carved into a glacier wall"],
   ["ice-p2", "Phase 02 · not built yet", "Guardian", "A scoped agent that watches your vault and acts only inside limits the vault contract enforces.", ["Scoped agent key with a daily cap, revocable by the main key", "Pre-signed escape transfer it can only broadcast", "x402 micro-payments from the capped key"], "A lone ice watchtower with a light at its top"],
   ["ice-p3", "Phase 03 · not built yet", "MCP", `${BRAND.name} tools inside Claude Code, Cursor and other MCP clients, with your own model key or a hosted one for holders.`, ["Community: your own model key, free", `Pro: hosted key with a daily quota`, "Sovereign: unlimited, plus the cloud Guardian"], "Layers of blue and white ice stacked in a glacier wall"],
 ];
@@ -242,9 +243,9 @@ function Token() {
 function Foot() {
   return <footer className="foot"><div className="ice" aria-hidden="true"/>
     <div className="wrap footin"><div><span className="tag light"><i/>Start today</span><h2>Freeze what you<br/>can&apos;t afford to lose.</h2></div>
-      <div className="ctas"><a className="b solid lg" href="/app">Create a vault</a><a className="b ghost lg" href="#scan">Scan your address</a></div></div>
+      <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div></div>
     <div className="wrap legal"><a className="brand" href="/"><span className="logotile"><BrandMark size={24}/></span>{BRAND.name}</a>
-      <span>Robinhood Chain · post-quantum key custody · Phase 01, internally audited. Not financial advice.</span></div>
+      <span>Robinhood Chain · post-quantum keys · Phase 01 engine, <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">internal review (16 reproducible checks)</a>, not a third-party audit. Vault contract not deployed. Not financial advice.</span></div>
   </footer>;
 }
 
