@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { Braces, Check, Copy, Fingerprint, Maximize2, X as XIcon, KeyRound, Layers, Minus, ScanLine, ShieldCheck, Terminal } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import { DEPLOY, VAULT_LIVE } from "@/lib/chain";
+import { DEPLOY } from "@/lib/chain";
 import { BrandMark } from "@/components/brand-mark";
 import { DecoderPanel, ScannerForm, type Tx } from "@/components/engine/panels";
 import { useToken } from "@/components/token-bar";
@@ -55,9 +55,7 @@ function Hero() {
       <h1>Freeze your keys{" "}<br/>before Q-Day.</h1>
       <p className="lede">When quantum computers can turn a public key back into a private key, every exposed wallet is open.{" "}<br/>{BRAND.name} derives NIST post-quantum keys from your 24 words, checks every transaction before you sign,{" "}<br/>and tells you which of your addresses are already exposed.</p>
       <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div>
-      {VAULT_LIVE
-        ? <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a></p>
-        : <p className="status"><b>Live now</b> keys, signing, decoder, scanner, CLI<span>·</span><b>Not deployed yet</b> the vault contract, so nothing is held on-chain</p>}
+      <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a></p>
       <Flow/>
     </div>
     <ul className="chains"><li className="lbl">Scans</li><li>Robinhood Chain</li><li className="sep"/><li>Ethereum</li><li className="sep"/><li>Base</li><li className="sep"/><li>Arbitrum</li><li className="sep"/><li>Bitcoin</li></ul>
@@ -248,7 +246,7 @@ function Foot() {
     <div className="wrap footin"><div><span className="tag light"><i/>Start today</span><h2>Freeze what you<br/>can&apos;t afford to lose.</h2></div>
       <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div></div>
     <div className="wrap legal"><a className="brand" href="/"><span className="logotile"><BrandMark size={24}/></span>{BRAND.name}</a>
-      <span>Robinhood Chain · post-quantum keys · Phase 01 engine, <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">internal review with reproducible checks</a>, not a third-party audit. {VAULT_LIVE ? "Vault contract live, not independently audited." : "Vault contract not deployed."} Not financial advice.</span></div>
+      <span>Robinhood Chain · post-quantum keys · Phase 01 engine, <a href="https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md">internal review with reproducible checks</a>, not a third-party audit. Vault contract live, not independently audited. Not financial advice.</span></div>
   </footer>;
 }
 

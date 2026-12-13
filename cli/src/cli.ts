@@ -11,7 +11,7 @@ import { deriveVault, intentDigest, isValidPhrase, newPhrase, wipe } from "./eng
 import { decodeCalldata } from "./engine/decoder.js";
 import { detect, scanBtc, scanEvm } from "./engine/scanner.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const c = process.stdout.isTTY ? { r: "\x1b[31m", y: "\x1b[33m", g: "\x1b[32m", d: "\x1b[2m", b: "\x1b[1m", x: "\x1b[0m" } : { r: "", y: "", g: "", d: "", b: "", x: "" };
 const flag = (args: string[], name: string) => { const i = args.indexOf(name); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
 const die = (m: string): never => { console.error(`${c.r}error${c.x} ${m}`); process.exit(1); };

@@ -7,7 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { DecoderPanel, ScannerForm, VaultPanel, type Tx } from "@/components/engine/panels";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/brand-mark";
-import { DEPLOY, VAULT_LIVE } from "@/lib/chain";
+import { DEPLOY } from "@/lib/chain";
 
 export default function Workspace() {
   const [tab, setTab] = useState<"vault" | "scan">("vault");
@@ -28,7 +28,7 @@ export default function Workspace() {
       {tab === "vault"
         ? <div className="wsg-grid"><VaultPanel tx={tx}/><DecoderPanel tx={tx} setTx={setTx}/></div>
         : <div className="wsg-scan"><section className="dash-card"><ScannerForm/></section></div>}
-      <p className="fine wsg-foot">Keys live in memory and are wiped when you press Wipe or leave the page. {VAULT_LIVE ? <>Vault factory on Robinhood Chain: <a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>{DEPLOY.factory}</a>. Internally reviewed, not independently audited; start with small amounts.</> : "The vault contract is not deployed yet, so signed intents cannot be executed on-chain."}</p>
+      <p className="fine wsg-foot">Keys live in memory and are wiped when you press Wipe or leave the page. Vault factory on Robinhood Chain: <a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>{DEPLOY.factory}</a>. Internally reviewed, not independently audited; start with small amounts.</p>
     </div></main>
   </div>;
 }

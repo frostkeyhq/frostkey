@@ -1,6 +1,6 @@
 {
   "name": "frostkey-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Frostkey on the command line: post-quantum exposure scanner, calldata decoder, ML-DSA-65 signature verifier and offline key derivation for Robinhood Chain",
   "type": "module",
   "bin": { "frostkey": "bin/frostkey.mjs" },
