@@ -163,6 +163,42 @@ export function ScanResultView({ res }: { res: ScanResult }) {
   </div>;
 }
 
+// v2: scan up to 10 addresses at once, one row each, CSV export
+export function BatchScanner() {
+  const [text, setText] = useState("");
+  const [rows, setRows] = useState<(ScanResult | { address: string; error: string })[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const list = [...new Set(text.split(/[\s,;]+/).map((a) => a.trim()).filter(Boolean))];
+  async function run() {
+    setBusy(true); setErr(""); setRows([]);
+    try {
+      const r = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ addresses: list }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
+      setRows(j.results);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Scan failed"); }
+    setBusy(false);
+  }
+  const csv = () => {
+    const lines = [["address", "verdict", "exposed_on"].join(",")].concat(rows.map((r) => "error" in r ? `${r.address},error,` : `${r.address},${r.verdict},${r.type === "evm" ? r.chains.filter((c) => c.exposed).map((c) => c.chain).join(" ") : r.script}`));
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+    const a = document.createElement("a"); a.href = url; a.download = "frostkey-exposure.csv"; a.click(); URL.revokeObjectURL(url);
+  };
+  return <>
+    <label htmlFor="batch">Up to 10 addresses (EVM or Bitcoin), one per line</label>
+    <textarea id="batch" className="eng-input eng-textarea mono" rows={5} spellCheck={false} placeholder={"0x…\nbc1…"} value={text} onChange={(e) => setText(e.target.value)}/>
+    <div className="eng-row"><button className="button button-dark" disabled={busy || !list.length || list.length > 10} onClick={run}>{busy ? <><Loader2 size={14} className="spin"/> Scanning {list.length}</> : <>Scan {list.length || ""} address{list.length === 1 ? "" : "es"} <ScanLine size={14}/></>}</button>
+      {rows.length > 0 && <button className="button button-light" onClick={csv}><Download size={14}/> CSV</button>}</div>
+    {list.length > 10 && <div className="eng-alert warn"><TriangleAlert size={15}/><span>{list.length} addresses: the batch limit is 10.</span></div>}
+    {err && <div className="eng-alert bad"><ShieldAlert size={15}/><span>{err}</span></div>}
+    {rows.length > 0 && <div className="batch-rows">{rows.map((r) => <div key={r.address} className="batch-row">
+      <span className="mono">{short(r.address, 8, 6)}</span>
+      {"error" in r ? <b className="red">{r.error}</b> : <><b className={VERDICT[r.verdict].cls}><i/> {VERDICT[r.verdict].label}</b>
+        <small>{r.type === "evm" ? (r.chains.filter((c) => c.exposed).map((c) => c.chain).join(", ") || "no outgoing transaction seen") : `${r.script} · ${r.txCount} tx`}</small></>}
+    </div>)}</div>}
+  </>;
+}
+
 export function ScannerForm({ initial = "", onResult }: { initial?: string; onResult?: (r: ScanResult) => void }) {
   const [address, setAddress] = useState(initial);
   const { res, busy, err, run } = useScan();

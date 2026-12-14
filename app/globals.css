@@ -902,3 +902,9 @@ button.ca-pill:active { transform: scale(.98); }
 .onchain .linkbtn,.onchain a{display:inline-flex;align-items:center;gap:3px}
 .onchain .key-display b.mono{font-size:13px}
 .onchain .eng-row .button-small{align-self:stretch;min-height:42px;padding:0 14px}
+/* v2 engine sections */
+.eng-sub.v2 h3{display:flex;align-items:center;gap:7px}
+.rot-by{gap:6px;flex-wrap:wrap}
+.rot-by label{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #e5e7eb;font-size:12.5px;cursor:pointer;background:#fff}
+.rot-by label.on{border-color:#0f172a}
+.rot-by input{accent-color:#0f172a}

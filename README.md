@@ -15,7 +15,18 @@ Every wallet that has ever sent a transaction has published its ECDSA public key
 |---|---|---|
 | `lib/engine/` | `keys.ts`: 24-word BIP-39 (+ optional 25th word) → HKDF-SHA512 → ML-DSA-65 (FIPS 204) signing key and SLH-DSA-SHA2-128s (FIPS 205) recovery key, domain-separated intent digests. `decoder.ts`: offline calldata decoder (ERC-20, Permit/Permit2, NFT approvals, Uniswap V2/V3, Universal Router, multicall) with drainer warnings. `scanner.ts`: public-key exposure on Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin. | `cd cli && npm test` |
 | `app/`, `components/` | The site (Next.js): landing at `/`, the live engine at `/app`, the owner studio at `/studio`. Keys are derived and held in the browser tab only; the scanner goes through `/api/scan`. | `npm run build` |
-| `cli/` | [`frostkey-cli`](https://www.npmjs.com/package/frostkey-cli): the same engine on the command line (`scan`, `decode`, `verify`, `keygen`, `derive`, `--json`). | 16 tests incl. the official BIP-39 vector ([AUDIT.md](AUDIT.md)) |
+| `cli/` | [`frostkey-cli`](https://www.npmjs.com/package/frostkey-cli): the same engine on the command line (`scan`, `decode`, `verify`, `keygen`, `derive`, `vault`, `selftest`, `--json`). | 18 tests incl. the official BIP-39 vector ([AUDIT.md](AUDIT.md)) |
+
+## v2
+
+Same contracts, more control. Nothing was redeployed: v2 uses functions the live vault already had.
+
+- **Move a vault to a new phrase.** Same address and funds, new keys. Signed by the current ML-DSA-65 key, or by the SLH-DSA recovery key (`rotateWithRecovery`). The recovery key then moves to the new phrase too, so the old phrase controls nothing.
+- **Tokens from the vault.** `$FROST` and any ERC-20, with the same ML-DSA-65 signature as ETH.
+- **Dry run before gas.** Every signed step is run with `eth_call` first, so the deployed verifier checks the signature before the wallet is asked to pay.
+- **Vault explorer.** [frostkey.org/vault](https://frostkey.org/vault): any vault's balance, keys, nonce and history; JSON at `/api/vault/<address>`.
+- **Batch scan.** Up to 10 addresses at once, CSV export (`POST /api/scan`).
+- **CLI 0.2.** `frostkey vault <address>` and `frostkey selftest` (derives a key from the public BIP-39 test phrase, signs, and checks it on the deployed verifier).
 
 ## Try it
 
@@ -23,6 +34,8 @@ Every wallet that has ever sent a transaction has published its ECDSA public key
 npx frostkey-cli scan <your address>          # is your public key already on-chain?
 npx frostkey-cli decode 0x095ea7b3…           # what does this transaction really do?
 npx frostkey-cli verify frostkey-signed-….json # check a signature exported from the site
+npx frostkey-cli vault 0x9d8a9e9c6779f0602fF3fe9BCB62a4F1F8EAF41d  # a vault, read from Robinhood Chain
+npx frostkey-cli selftest                     # sign here, verify on the deployed ML-DSA-65 verifier
 ```
 
 The CLI is on npm as [`frostkey-cli`](https://www.npmjs.com/package/frostkey-cli) and on GitHub Packages as [`@frostkeyhq/frostkey-cli`](https://github.com/frostkeyhq/frostkey/pkgs/npm/frostkey-cli).

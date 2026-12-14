@@ -49,6 +49,7 @@ Result at the time of writing (Node 26, @noble/post-quantum 0.8.0, @scure/bip39 
 | 17 | Neither the implementation nor a created vault can be initialized twice | `vault.test.js` | Pass |
 | 18 | In the browser, on a fork holding the live factory: wallet rejections and pending requests explained, chain switch, predict, create, outside deposit picked up, bad recipient and over-balance refused, send, Max withdrawal, live nonce in the offline signer | `chain/scripts/e2e-app.mjs` (19 checks) | Pass |
 | 19 | The live site: every page, API, link, image and video, scanner (EVM, contract, unused, Bitcoin, invalid), decoder samples and garbage input, key generation, 25th word, signing, export, SLH-DSA recovery, wipe, wallet error paths, mobile layout | `scripts/audit-site.mjs` (64 checks) | Pass |
+| 20 | v2 in the browser on a fork holding the live factory, verifiers and $FROST: dry run shown before each send; $FROST sent from the vault; rotation signed by the ML-DSA-65 key (pkHash changes, same address and funds, new phrase then moves funds); rotation signed by the SLH-DSA recovery key; explorer reads policy v5 and both rotation kinds; no page errors | `chain/scripts/e2e-v2.mjs` | 18/18 pass |
 
 ## Design notes checked by reading the code
 

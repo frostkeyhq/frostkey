@@ -1,13 +1,13 @@
 {
   "name": "frostkey-cli",
-  "version": "0.1.1",
-  "description": "Frostkey on the command line: post-quantum exposure scanner, calldata decoder, ML-DSA-65 signature verifier and offline key derivation for Robinhood Chain",
+  "version": "0.2.0",
+  "description": "Frostkey on the command line: post-quantum exposure scanner, calldata decoder, ML-DSA-65 signature verifier, offline key derivation, vault reader and on-chain verifier self-test for Robinhood Chain",
   "type": "module",
   "bin": { "frostkey": "bin/frostkey.mjs" },
   "files": ["bin", "dist", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "build": "rm -rf src/engine dist && mkdir -p src/engine && cp ../lib/engine/keys.ts ../lib/engine/decoder.ts ../lib/engine/scanner.ts src/engine/ && tsc -p tsconfig.json",
+    "build": "rm -rf src/engine dist && mkdir -p src/engine && cp ../lib/engine/keys.ts ../lib/engine/decoder.ts ../lib/engine/scanner.ts ../lib/chain/mldsa-data.ts src/engine/ && tsc -p tsconfig.json",
     "test": "node --test test/*.test.mjs",
     "prepublishOnly": "npm run build && npm test"
   },

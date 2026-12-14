@@ -4,14 +4,17 @@
 //   frostkey verify <signed.json>           check a file exported from frostkey.org
 //   frostkey keygen [--passphrase w]        new 24-word phrase + ML-DSA-65 / SLH-DSA commitments (offline)
 //   frostkey derive [--passphrase w]        read a phrase from stdin, print its commitments (offline)
+//   frostkey vault <address>                a Frostkey vault's live state and history on Robinhood Chain
+//   frostkey selftest                       derive a test key here, check its signature on the deployed verifier
 import fs from "node:fs";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { hexToBytes, isHex, type Hex } from "viem";
 import { deriveVault, intentDigest, isValidPhrase, newPhrase, wipe } from "./engine/keys.js";
 import { decodeCalldata } from "./engine/decoder.js";
 import { detect, scanBtc, scanEvm } from "./engine/scanner.js";
+import { selftest, vault } from "./chain.js";
 
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const c = process.stdout.isTTY ? { r: "\x1b[31m", y: "\x1b[33m", g: "\x1b[32m", d: "\x1b[2m", b: "\x1b[1m", x: "\x1b[0m" } : { r: "", y: "", g: "", d: "", b: "", x: "" };
 const flag = (args: string[], name: string) => { const i = args.indexOf(name); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
 const die = (m: string): never => { console.error(`${c.r}error${c.x} ${m}`); process.exit(1); };
@@ -22,6 +25,9 @@ const HELP = `frostkey ${VERSION} · post-quantum tools for Robinhood Chain · h
   frostkey verify <signed.json>              verify an ML-DSA-65 signed intent exported from frostkey.org
   frostkey keygen [--passphrase <25th word>] new 24-word phrase and its post-quantum key commitments
   frostkey derive [--passphrase <25th word>] read an existing phrase from stdin, print its commitments
+  frostkey vault <address>                   a Frostkey vault on Robinhood Chain: balance, nonce, keys, history
+  frostkey selftest                          derive a key from the public BIP-39 test phrase, sign, and check it
+                                             on the deployed ML-DSA-65 verifier (eth_call, no gas)
 
   Add --json for machine-readable output. keygen/derive never touch the network.`;
 
@@ -84,6 +90,23 @@ async function main() {
       return out(r, () => {
         if (cmd === "keygen") { console.log(`${c.y}Write these 24 words on paper. Anyone who sees them controls the vault.${c.x}\n`); phrase.split(" ").forEach((w, i) => process.stdout.write(`${String(i + 1).padStart(2, "0")} ${w.padEnd(10)}${(i + 1) % 6 ? " " : "\n"}`)); console.log(""); }
         console.log(`fingerprint   ${c.b}${v.fingerprint}${c.x}${pass ? "  (25th word set)" : ""}\nML-DSA-65     ${v.mlCommitment}\nSLH-DSA-128s  ${v.slhCommitment}`);
+      });
+    }
+    case "vault": {
+      const a = args[0] ?? die("usage: frostkey vault <address>");
+      const v = await vault(a);
+      return out(v, () => {
+        if (!v.isFrostkey) { console.log(`${c.y}not a Frostkey vault${c.x} ${v.address} (no clone of the verified implementation here)`); process.exitCode = 2; return; }
+        console.log(`${c.b}Frostkey vault${c.x} ${v.address}\nbalance       ${v.balanceEth} ETH\nnonce         ${v.nonce}\npolicy        v${v.policyVersion}\nML-DSA-65     ${v.pkHash}\nSLH-DSA-128s  ${v.recoveryKey}\nkey data      ${v.dataA} ${v.dataB}\n${c.d}history (${v.history.length})${c.x}`);
+        for (const h of v.history) console.log(`  ${String(h.block).padEnd(11)} ${h.event.padEnd(22)} ${c.d}${h.tx}${c.x}`);
+      });
+    }
+    case "selftest": {
+      const r = await selftest();
+      if (!r.pass) process.exitCode = 1;
+      return out(r, () => {
+        const mark = (ok: boolean) => (ok ? `${c.g}ok${c.x}` : `${c.r}FAIL${c.x}`);
+        console.log(`verifier ${r.verifier} on Robinhood Chain\n  valid signature accepted      ${mark(r.results.validSignature === true)}\n  one bit flipped rejected      ${mark(r.results.oneBitFlipped === false)}\n  different intent rejected     ${mark(r.results.differentIntent === false)}\n${r.pass ? c.g + "PASS" : c.r + "FAIL"}${c.x}`);
       });
     }
     case "-v": case "--version": case "version": return console.log(VERSION);

@@ -23,6 +23,14 @@
 - $FROST token: LIVE on Robinhood Chain. Contract 0xf3eC046cB7AbBf109762B2f87D502548998eA428 (name Frostkey, symbol FROST, 18 decimals, 1,000,000,000 supply). Live state, including tokens sent to the dead address: https://frostkey.org/api/token. The vault does not depend on the token.
 - Review: internal, with reproducible checks (https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md). Not independently audited.
 
+## v2 (same contracts, nothing redeployed)
+
+- Key rotation in the app: move a vault to a new phrase (same address, same funds), signed by the ML-DSA-65 key or by the SLH-DSA recovery key; the recovery key then moves to the new phrase.
+- ERC-20 and $FROST transfers from the vault; every signed step is dry-run with eth_call on the deployed verifier before the wallet is asked for gas.
+- Vault explorer: https://frostkey.org/vault and JSON at https://frostkey.org/api/vault/<address>
+- Batch exposure scan: up to 10 addresses (POST https://frostkey.org/api/scan with {"addresses": [...]}).
+- frostkey-cli 0.2.0: `vault <address>` and `selftest`.
+
 ## Links
 
 - App: https://frostkey.org/app

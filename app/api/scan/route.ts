@@ -14,6 +14,23 @@ function limited(ip: string) {
   return recent.length > MAX_PER_WINDOW;
 }
 
+// v2 batch: up to 10 addresses per request, each counts toward the same per-IP limit.
+export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  let list: string[] = [];
+  try { const j = await req.json(); list = Array.isArray(j?.addresses) ? j.addresses.map((a: unknown) => String(a).trim()).filter(Boolean) : []; } catch {}
+  list = [...new Set(list)];
+  if (!list.length) return NextResponse.json({ error: "Send { addresses: [...] }." }, { status: 400 });
+  if (list.length > 10) return NextResponse.json({ error: "At most 10 addresses per batch." }, { status: 400 });
+  for (let i = 0; i < list.length; i++) if (limited(ip)) return NextResponse.json({ error: "Too many scans from your connection. Wait a minute and try again." }, { status: 429, headers: { "retry-after": "60" } });
+  const results = await Promise.all(list.map(async (address) => {
+    const kind = detect(address);
+    if (!kind) return { address, error: "Not an EVM or Bitcoin address." };
+    try { return kind === "evm" ? await scanEvm(address) : await scanBtc(address); } catch { return { address, error: "Scan failed." }; }
+  }));
+  return NextResponse.json({ results, checkedAt: new Date().toISOString() }, { headers: { "cache-control": "no-store" } });
+}
+
 export async function GET(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (limited(ip)) return NextResponse.json({ error: "Too many scans from your connection. Wait a minute and try again." }, { status: 429, headers: { "retry-after": "60" } });

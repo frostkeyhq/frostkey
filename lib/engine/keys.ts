@@ -70,6 +70,11 @@ export function signIntent(v: PQVault, t: TxIntent) {
   return { digest, signature: bytesToHex(signature), signatureBytes: signature.length, verified };
 }
 
+/** What a vault stores for a primary key: keccak256(abi.encode(pkHash, dataA, dataB)). The recovery key signs this. */
+export function keyCommitment(pkHash: Hex, dataA: Hex, dataB: Hex): Hex {
+  return keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "address" }, { type: "address" }], [pkHash, dataA, dataB]));
+}
+
 /** Recovery path: SLH-DSA signs a key-rotation message (new ML-DSA commitment). Slow (~0.3–1 s). */
 export function signRotation(v: PQVault, vault: Hex, newCommitment: Hex, policyVersion: bigint) {
   const digest = keccak256(encodeAbiParameters(
@@ -77,7 +82,7 @@ export function signRotation(v: PQVault, vault: Hex, newCommitment: Hex, policyV
     [keccak256(toBytes("FROSTKEY_V1_ROTATE")), vault, newCommitment, policyVersion],
   ));
   const signature = slh_dsa_sha2_128s.sign(toBytes(digest), v.slhSecretKey);
-  return { digest, signatureBytes: signature.length, verified: slh_dsa_sha2_128s.verify(signature, toBytes(digest), v.slhPublicKey) };
+  return { digest, signature: bytesToHex(signature), signatureBytes: signature.length, verified: slh_dsa_sha2_128s.verify(signature, toBytes(digest), v.slhPublicKey) };
 }
 
 export const short = (h: string, a = 6, b = 4) => (h.length > a + b + 2 ? `${h.slice(0, a + 2)}…${h.slice(-b)}` : h);

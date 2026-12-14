@@ -54,7 +54,7 @@ function Hero() {
       <h1>Freeze your keys{" "}<br/>before Q-Day.</h1>
       <p className="lede">When quantum computers can turn a public key back into a private key, every exposed wallet is open.{" "}<br/>{BRAND.name} derives NIST post-quantum keys from your 24 words, checks every transaction before you sign,{" "}<br/>and tells you which of your addresses are already exposed.</p>
       <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div>
-      <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a><span>·</span><a href="/api/vault">on-chain proof</a><span>·</span><a href="/api/selftest">signature test</a></p>
+      <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a><span>·</span><a href="/api/vault">on-chain proof</a><span>·</span><a href="/api/selftest">signature test</a><span>·</span><a href="/vault">vault explorer</a></p>
       <Flow/>
     </div>
     <ul className="chains"><li className="lbl">Scans</li><li>Robinhood Chain</li><li className="sep"/><li>Ethereum</li><li className="sep"/><li>Base</li><li className="sep"/><li>Arbitrum</li><li className="sep"/><li>Bitcoin</li></ul>
@@ -63,12 +63,12 @@ function Hero() {
 
 function Standards() {
   return <section className="sec wrap" id="standards">
-    <div className="split"><div><span className="tag"><i/>Phase 01 · live engine</span><h2 className="l">Two NIST standards.<br/>One phrase.</h2></div>
+    <div className="split"><div><span className="tag"><i/>v2 · live engine</span><h2 className="l">Two NIST standards.<br/>One phrase.</h2></div>
       <p className="sub r">Your 24 words derive an ML-DSA-65 signing key (FIPS 204) and a hash-only SLH-DSA recovery key (FIPS 205). Both are built in your browser and never leave it.</p></div>
     <div className="bigimg"><img src="/images/ice-standards.jpg" alt="A lattice cube of ice crystals beside a key frozen in a block of ice"/></div>
     <div className="grid g3 facts">{corners(3)}
       <div className="cell"><span className="k">Signing key · FIPS 204</span><h3>ML-DSA-65</h3><p>Lattice-based. Signs every transaction intent with a 3,309-byte signature and verifies it on the spot. Public key: 1,952 bytes.</p></div>
-      <div className="cell"><span className="k">Recovery key · FIPS 205</span><h3>SLH-DSA-SHA2-128s</h3><p>Built from hashes alone, kept apart from the signing key. Signs a key rotation if lattices ever fall. Public key: 32 bytes.</p></div>
+      <div className="cell"><span className="k">Recovery key · FIPS 205</span><h3>SLH-DSA-SHA2-128s</h3><p>Built from hashes alone, kept apart from the signing key. In v2 it can move your vault to a new phrase from the app, checked on chain. Public key: 32 bytes.</p></div>
       <div className="cell"><span className="k">Verify it yourself</span><h3>In the browser and the CLI</h3><p>Export any signed intent as JSON and check it offline with <code>npx {BRAND.slug}-cli verify</code>. Exit code 1 if anything is off.</p></div>
     </div>
     <div className="ctarow"><a className="b dark lg" href="/app">Open the app</a><a className="b line lg" href={BRAND.npm}>Verify it yourself</a>{BRAND.github ? <a className="b line lg" href={BRAND.github}>Read the code</a> : null}</div>
@@ -116,6 +116,28 @@ function Viewer({ name, label, title, onClose }: { name: string; label: string; 
     </div>
   </div>;
 }
+const V2: [string, string][] = [
+  ["Move a vault to a new phrase", "Same address, same funds, new keys. Signed by the current ML-DSA-65 key, or by the SLH-DSA recovery key if the signing key is in doubt."],
+  ["Send $FROST and any ERC-20", "Tokens leave the vault with the same post-quantum signature as ETH."],
+  ["Dry run before gas", "Every signed step is checked by the verifier on chain first. A bad signature never reaches your wallet."],
+  ["Vault explorer", "Any vault's balance, keys, nonce and full history, read live from Robinhood Chain."],
+  ["Batch scan and CLI 0.2", "Ten addresses at once with CSV export. frostkey vault and frostkey selftest in the terminal."],
+];
+function V2Demo() {
+  const [open, setOpen] = useState(false);
+  const label = "Recording: a vault moved to a new phrase, $FROST sent after an on-chain dry run, the vault explorer and a batch scan";
+  return <section className="sec wrap" id="v2">
+    <div className="split"><div><span className="tag"><i/>New · Frostkey v2</span><h2 className="l">Your vault,<br/>now with an exit plan.</h2></div>
+      <p className="sub r">v2 runs on the same contracts already live on Robinhood Chain: nothing was redeployed. Recorded from the app on a local fork of Robinhood Chain with a test wallet; the phrase is hidden and the scans are live.</p></div>
+    <div className="v2grid">
+      <button className="shot vid v2vid" onClick={() => setOpen(true)} aria-label="Play the v2 demo larger"><Loop name="v2" label={label}/><span className="enlarge"><Maximize2 size={14}/> Watch larger</span></button>
+      <ol className="v2list">{V2.map(([h, p], i) => <li key={h}><span className="num">0{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>
+    </div>
+    <div className="ctarow"><a className="b dark lg" href="/app">Open the app</a><a className="b line lg" href="/vault">Vault explorer</a><a className="b line lg" href="/app#batch">Batch scan</a></div>
+    {open && <Viewer name="v2" label={label} title="Frostkey v2" onClose={() => setOpen(false)}/>}
+  </section>;
+}
+
 function How() {
   const [open, setOpen] = useState<number | null>(null);
   return <section className="sec wrap" id="how">
@@ -201,22 +223,22 @@ function Pricing() {
       <p className="sub r">Everything that runs today is free. Holding ${T} in your own wallet will unlock hosted extras as later phases ship. No payment, no staking, no lock; sell below the threshold and the plan steps down.</p></div>
     <div className="grid g3 pricing">{corners(3)}
       <div className="cell"><h3>Community</h3><p className="pr">0 <small>${T} needed</small></p><ul><li>Offline post-quantum keys and decoder</li><li>Your own vault on Robinhood Chain (you pay the gas)</li><li>Exposure scanner, five chains</li><li>{BRAND.slug}-cli on npm</li><li>MCP with your own model key (Phase 03)</li></ul><a className="b line pick" href="/app">Start free</a></div>
-      <div className="cell hl"><h3>Pro</h3><p className="pr">500K <small>${T} held</small></p><ul><li>Hosted AI key with a daily quota (Phase 03)</li><li>10 sponsored vault transactions a day, once the relayer ships (not built yet)</li><li>Priority on the hosted MCP server (Phase 03)</li></ul><span className="b dark pick lock">Unlocks when ${T} launches</span></div>
-      <div className="cell"><h3>Sovereign</h3><p className="pr">2M <small>${T} held</small></p><ul><li>Everything in Pro, without limits</li><li>24/7 cloud Guardian agent (Phase 02)</li><li>Unlimited sponsored vault transactions (relayer not built yet)</li><li>Early access to new phases</li></ul><span className="b line pick lock">Unlocks when ${T} launches</span></div>
+      <div className="cell hl"><h3>Pro</h3><p className="pr">500K <small>${T} held</small></p><ul><li>Hosted AI key with a daily quota (Phase 03)</li><li>10 sponsored vault transactions a day, once the relayer ships (not built yet)</li><li>Priority on the hosted MCP server (Phase 03)</li></ul><span className="b dark pick lock">Ships with Phase 03</span></div>
+      <div className="cell"><h3>Sovereign</h3><p className="pr">2M <small>${T} held</small></p><ul><li>Everything in Pro, without limits</li><li>24/7 cloud Guardian agent (Phase 02)</li><li>Unlimited sponsored vault transactions (relayer not built yet)</li><li>Early access to new phases</li></ul><span className="b line pick lock">Ships with Phase 02</span></div>
     </div>
     <p className="fine below">Proposed model. Only Community features run today; the rest ship with the phases named. Thresholds can change before release. Holding ${T} gives access to software features only; it is not an investment and carries no claim on anything.</p>
   </section>;
 }
 
 const PHASES: [string, string, string, string, string[], string][] = [
-  ["ice-p1", "Phase 01 · live", "Core", "Post-quantum keys from your 24 words, a vault contract on Robinhood Chain that only moves funds with an ML-DSA-65 signature, the offline decoder, the exposure scanner and the CLI.", ["Vault contract live on Robinhood Chain, ML-DSA-65 checked on chain", "ML-DSA-65 + SLH-DSA keys in the browser", "Calldata decoder with drainer warnings", "Five-chain exposure scanner", `${BRAND.slug}-cli on npm`], "A round vault door carved into a glacier wall"],
+  ["ice-p1", "Phase 01 · live · v2", "Core", "Post-quantum keys from your 24 words, a vault contract on Robinhood Chain that only moves funds with an ML-DSA-65 signature, the offline decoder, the exposure scanner and the CLI.", ["Vault contract live on Robinhood Chain, ML-DSA-65 checked on chain", "v2: move a vault to a new phrase, signed by ML-DSA-65 or the SLH-DSA recovery key", "v2: ETH and any ERC-20 from the vault, each dry-run on chain first", "v2: vault explorer and batch exposure scan", `${BRAND.slug}-cli 0.2 on npm: vault and selftest`], "A round vault door carved into a glacier wall"],
   ["ice-p2", "Phase 02 · not built yet", "Guardian", "A scoped agent that watches your vault and acts only inside limits the vault contract enforces.", ["Scoped agent key with a daily cap, revocable by the main key", "Pre-signed escape transfer it can only broadcast", "x402 micro-payments from the capped key"], "A lone ice watchtower with a light at its top"],
   ["ice-p3", "Phase 03 · not built yet", "MCP", `${BRAND.name} tools inside Claude Code, Cursor and other MCP clients, with your own model key or a hosted one for holders.`, ["Community: your own model key, free", `Pro: hosted key with a daily quota`, "Sovereign: unlimited, plus the cloud Guardian"], "Layers of blue and white ice stacked in a glacier wall"],
 ];
 function Roadmap() {
   return <section className="sec wrap" id="roadmap">
     <div className="split"><div><span className="tag"><i/>Roadmap</span><h2 className="l">Built in layers.<br/>Custody first.</h2></div>
-      <p className="sub r">Agents and MCP are extensions, never the foundation. They never receive the master signing keys, and nothing in Phase 02 runs until the vault contract is deployed and independently reviewed.</p></div>
+      <p className="sub r">Agents and MCP are extensions, never the foundation. They never receive the master signing keys, and nothing in Phase 02 runs until the vault contract is independently reviewed.</p></div>
     <div className="grid g3 phases">{corners(3)}{PHASES.map(([img, k, h, p, items, alt]) => <div key={h} className="cell"><div className="fimg"><img src={`/images/${img}.jpg`} alt={alt} loading="lazy"/></div>
       <span className={k.includes("live") ? "k live" : "k"}>{k}</span><h3>{h}</h3><p>{p}</p><ul>{items.map((t) => <li key={t}>{t}</li>)}</ul></div>)}</div>
     <p className="fine below">No {BRAND.name} MCP package is published. Do not install any package that claims to be one until it is announced on this site.</p>
@@ -251,6 +273,6 @@ function Foot() {
 }
 
 export default function Glacier() {
-  return <div className="gl"><Hero/><main className="cream"><Standards/><Features/><How/><Scan/><Decode/><Where/><Measured/><Cli/><Roadmap/><Pricing/><Token/></main><Foot/></div>;
+  return <div className="gl"><Hero/><main className="cream"><Standards/><V2Demo/><Features/><How/><Scan/><Decode/><Where/><Measured/><Cli/><Roadmap/><Pricing/><Token/></main><Foot/></div>;
 }
 

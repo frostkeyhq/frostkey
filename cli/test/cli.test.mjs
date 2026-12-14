@@ -55,3 +55,16 @@ test("scan reads live chains", { skip: process.env.FROSTKEY_NET !== "1" }, () =>
   const r = JSON.parse(run(["scan", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "--json"]).stdout);
   assert.equal(r.verdict, "exposed");
 });
+
+test("vault reads the first mainnet vault (network)", { skip: !process.env.FROSTKEY_NET }, () => {
+  const r = run(["vault", "0x9d8a9e9c6779f0602fF3fe9BCB62a4F1F8EAF41d", "--json"]);
+  const v = JSON.parse(r.stdout);
+  assert.equal(v.isFrostkey, true);
+  assert.ok(v.history.some((h) => h.event === "executed"));
+});
+
+test("selftest passes against the deployed verifier (network)", { skip: !process.env.FROSTKEY_NET }, () => {
+  const r = run(["selftest", "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).pass, true);
+});
