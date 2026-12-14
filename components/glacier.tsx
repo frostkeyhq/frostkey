@@ -54,7 +54,7 @@ function Hero() {
       <h1>Freeze your keys{" "}<br/>before Q-Day.</h1>
       <p className="lede">When quantum computers can turn a public key back into a private key, every exposed wallet is open.{" "}<br/>{BRAND.name} derives NIST post-quantum keys from your 24 words, checks every transaction before you sign,{" "}<br/>and tells you which of your addresses are already exposed.</p>
       <div className="ctas"><a className="b solid lg" href="/app">Generate your keys</a><a className="b ghost lg" href="#scan">Scan your address</a></div>
-      <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a><span>·</span><a href="/api/vault">on-chain proof</a></p>
+      <p className="status"><b>Live on Robinhood Chain</b> vault contract, ML-DSA-65 verified on chain<span>·</span><a href={`${DEPLOY.explorer}/address/${DEPLOY.factory}`}>factory {DEPLOY.factory?.slice(0, 6)}…{DEPLOY.factory?.slice(-4)}</a><span>·</span><a href="/api/vault">on-chain proof</a><span>·</span><a href="/api/selftest">signature test</a></p>
       <Flow/>
     </div>
     <ul className="chains"><li className="lbl">Scans</li><li>Robinhood Chain</li><li className="sep"/><li>Ethereum</li><li className="sep"/><li>Base</li><li className="sep"/><li>Arbitrum</li><li className="sep"/><li>Bitcoin</li></ul>

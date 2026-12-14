@@ -69,6 +69,7 @@ export async function vaultProof() {
       `curl -s ${DEPLOY.rpc} -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["${FIRST_VAULT.withdrawTx}"]}'`,
       `curl -s https://sourcify.dev/server/v2/contract/${DEPLOY.chainId}/${DEPLOY.implementation}`,
     ],
+    signatureSelfTest: "https://frostkey.org/api/selftest (valid ML-DSA-65 signatures accepted, tampered / replayed / forged rejected, checked live on the deployed verifier and vault)",
     audit: "Internal review with reproducible checks (github.com/frostkeyhq/frostkey/blob/main/AUDIT.md). Not independently audited.",
   };
   cache = { at: Date.now(), v }; return v;

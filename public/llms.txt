@@ -4,11 +4,15 @@
 
 ## Status (read live: https://frostkey.org/api/vault)
 
-- Vault contracts: LIVE on Robinhood Chain mainnet, source verified on Sourcify (exact match).
+- Signature check, run live (https://frostkey.org/api/selftest, eth_call against the deployed contracts, no gas):
+  - The ML-DSA-65 signature from the first mainnet withdrawal verifies on the deployed verifier against the vault's own key data; the same signature with one bit flipped, or over a different message, returns false.
+  - Calling the vault's execute() with that signature again (replay) or with a forged signature reverts with BadSignature().
+  - A key derived from the public BIP-39 test phrase ('abandon' x23 + 'art') with the same code as the app and CLI signs an intent; the deployed verifier accepts it and rejects tampered signatures, other intents and the wrong key.
+- Vault contracts: LIVE on Robinhood Chain mainnet, source verified on Sourcify (factory and implementation exact match, both verifiers match).
   - FrostkeyFactory: 0x37B122dC60C548da2B06224E65897C14833B1219 (https://robinhoodchain.blockscout.com/address/0x37B122dC60C548da2B06224E65897C14833B1219, https://repo.sourcify.dev/4663/0x37B122dC60C548da2B06224E65897C14833B1219)
   - FrostkeyVault implementation: 0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16 (https://repo.sourcify.dev/4663/0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16)
-  - ML-DSA-65 verifier: 0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7
-  - SLH-DSA verifier: 0x5eaD072121BE0aF10Bb40edb1498d65369033021
+  - ML-DSA-65 verifier: 0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7 (https://sourcify.dev/server/v2/contract/4663/0xC5EbF62be8262bc2e42719CC2807b9240aBbC7B7, match)
+  - SLH-DSA verifier: 0x5eaD072121BE0aF10Bb40edb1498d65369033021 (https://sourcify.dev/server/v2/contract/4663/0x5eaD072121BE0aF10Bb40edb1498d65369033021, match)
   - Deploy tx: 0xe22ed162adc18a1139da5b01daff3deda1ade2ba8bef7a89e35ffa6740d81db3 (block 136868052)
 - First mainnet vault: 0x9d8a9e9c6779f0602fF3fe9BCB62a4F1F8EAF41d
   - Created: https://robinhoodchain.blockscout.com/tx/0xc009c8adb5a7ff47fc5e42247fea2b76919671ae5fd8d8493b9cd5cebb501399

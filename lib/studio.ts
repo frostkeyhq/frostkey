@@ -103,7 +103,7 @@ export type PublicToken = {
   links: { x: string | null; github: string | null; npm: string | null };
   burn: { dead: string; supply: string; pct: number; deadUrl: string } | null;
   // the token is separate from the vault: the vault contracts are already live, the token is not
-  vault: { live: boolean; chainId: number; factory: string | null; implementation: string | null; explorer: string | null; sourcify: string | null; proof: string };
+  vault: { live: boolean; chainId: number; factory: string | null; implementation: string | null; explorer: string | null; sourcify: string | null; proof: string; selftest: string };
 };
 let cache: { at: number; v: PublicToken } | null = null, lastBurn: { ca: string; v: PublicToken["burn"] } | null = null;
 export async function publicView(): Promise<PublicToken> {
@@ -124,6 +124,7 @@ export async function publicView(): Promise<PublicToken> {
       explorer: DEPLOY.factory ? `${DEPLOY.explorer}/address/${DEPLOY.factory}` : null,
       sourcify: DEPLOY.factory ? `https://repo.sourcify.dev/${DEPLOY.chainId}/${DEPLOY.factory}` : null,
       proof: "https://frostkey.org/api/vault",
+      selftest: "https://frostkey.org/api/selftest",
     },
   };
   cache = { at: Date.now(), v }; return v;
