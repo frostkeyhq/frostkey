@@ -2,7 +2,7 @@
 
 // Top bar: the $FROST contract address (from /api/token, set by the owner in /studio) and the X / GitHub / npm links.
 // Until the CA is saved the pill reads "CA · Coming soon".
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 
@@ -12,8 +12,15 @@ export type TokenInfo = {
 };
 const FALLBACK: TokenInfo = { live: false, ca: null, symbol: BRAND.ticker, buy: null, chart: null, explorer: "", links: { x: BRAND.x || null, github: BRAND.github || null, npm: null } };
 
+// The server passes the current token state in, so the first HTML already shows the CA (no "Coming soon" flash, and crawlers see it).
+const Seed = createContext<TokenInfo | null>(null);
+export function TokenProvider({ initial, children }: { initial: TokenInfo | null; children: React.ReactNode }) {
+  return <Seed.Provider value={initial}>{children}</Seed.Provider>;
+}
+
 export function useToken() {
-  const [t, setT] = useState<TokenInfo>(FALLBACK);
+  const seed = useContext(Seed);
+  const [t, setT] = useState<TokenInfo>(seed ?? FALLBACK);
   useEffect(() => {
     let on = true;
     const get = () => fetch("/api/token", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (on && j) setT(j); }).catch(() => {});

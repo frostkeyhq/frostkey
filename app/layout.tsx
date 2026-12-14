@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 import { BRAND } from '@/lib/brand'
+import { publicView } from '@/lib/studio'
+import { TokenProvider } from '@/components/token-bar'
 
 // Geist, self-hosted (variable weights 100–900), so the build never depends on Google Fonts
 const geist = localFont({ src: [{ path: './fonts/geist-latin.woff2', weight: '100 900' }, { path: './fonts/geist-latin-ext.woff2', weight: '100 900' }], variable: '--font-geist', display: 'swap' })
@@ -22,7 +24,12 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 }
 
-export default function RootLayout({
+export const dynamic = 'force-dynamic'
+
+// token state for the first render; a slow RPC never holds the page (falls back to the client fetch)
+const seed = () => Promise.race([publicView().catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), 1500))])
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -30,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body className={`${geist.variable} ${geistMono.variable} antialiased`}>
-        {children}
+        <TokenProvider initial={await seed()}>{children}</TokenProvider>
       </body>
     </html>
   )

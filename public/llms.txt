@@ -20,7 +20,7 @@
 - Verify without the explorer (Blockscout blocks automated clients; Sourcify and the public RPC do not):
   - Sourcify: https://sourcify.dev/server/v2/contract/4663/0x37B122dC60C548da2B06224E65897C14833B1219 and https://sourcify.dev/server/v2/contract/4663/0x0c4fe501551d7c22e5d01F48Deb452fe0F12bB16 (exact_match)
   - RPC: https://rpc.mainnet.chain.robinhood.com (eth_getCode on the factory; eth_getTransactionReceipt on the withdrawal tx; eth_getCode on the first vault returns an EIP-1167 clone of the implementation above)
-- $FROST token: not launched yet (https://frostkey.org/api/token, "ca": null). The vault does not depend on the token.
+- $FROST token: LIVE on Robinhood Chain. Contract 0xf3eC046cB7AbBf109762B2f87D502548998eA428 (name Frostkey, symbol FROST, 18 decimals, 1,000,000,000 supply). Live state, including tokens sent to the dead address: https://frostkey.org/api/token. The vault does not depend on the token.
 - Review: internal, with reproducible checks (https://github.com/frostkeyhq/frostkey/blob/main/AUDIT.md). Not independently audited.
 
 ## Links
