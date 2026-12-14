@@ -331,14 +331,6 @@
 .batch-row small { color: var(--gray); }
 @media (max-width: 700px) { .batch-row { grid-template-columns: 1fr; gap: 3px; } }
 
-/* v2 demo loop */
-.gl .v2grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 34px; align-items: start; margin-top: 34px; }
-.gl .v2vid { aspect-ratio: 5 / 3; width: 100%; }
-.gl .v2list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.gl .v2list li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 15px 0; border-bottom: 1px solid var(--rule); }
-.gl .v2list .num { font: 500 12px var(--font-geist-mono), monospace; color: var(--gray); padding-top: 3px; }
-.gl .v2list h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-.gl .v2list p { margin: 5px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--gray); }
-@media (max-width: 980px) { .gl .v2grid { grid-template-columns: 1fr; } }
+
 .gl .vx .key-display b { font-size: 15px; letter-spacing: 0; }
 .gl .vx .key-display small { font-size: 12px; }

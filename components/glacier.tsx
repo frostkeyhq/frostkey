@@ -116,25 +116,22 @@ function Viewer({ name, label, title, onClose }: { name: string; label: string; 
     </div>
   </div>;
 }
-const V2: [string, string][] = [
-  ["Move a vault to a new phrase", "Same address, same funds, new keys. Signed by the current ML-DSA-65 key, or by the SLH-DSA recovery key if the signing key is in doubt."],
-  ["Send $FROST and any ERC-20", "Tokens leave the vault with the same post-quantum signature as ETH."],
-  ["Dry run before gas", "Every signed step is checked by the verifier on chain first. A bad signature never reaches your wallet."],
-  ["Vault explorer", "Any vault's balance, keys, nonce and full history, read live from Robinhood Chain."],
-  ["Batch scan and CLI 0.2", "Ten addresses at once with CSV export. frostkey vault and frostkey selftest in the terminal."],
+const V2STEPS: [string, string, string, string][] = [
+  ["v2-rotate", "Move the vault to a new phrase", "Same address, same funds, new keys. Signed by your ML-DSA-65 key, or by the SLH-DSA recovery key if the signing key is in doubt. Afterwards the old phrase controls nothing.", "Recording: a vault moved to a new phrase in four on-chain steps, the phrase hidden"],
+  ["v2-tokens", "Send $FROST, dry run first", "Any ERC-20 leaves the vault with an ML-DSA-65 signature. The deployed verifier checks it with a free eth_call before your wallet is asked for gas.", "Recording: 25,000 FROST sent from the vault after the on-chain dry run passed"],
+  ["v2-explorer", "Read any vault", "Balance, keys, nonce and the full history of any Frostkey vault, read live from Robinhood Chain. Plus a batch scan for ten addresses at once.", "Recording: the vault explorer showing a vault's keys and its rotation history"],
 ];
 function V2Demo() {
-  const [open, setOpen] = useState(false);
-  const label = "Recording: a vault moved to a new phrase, $FROST sent after an on-chain dry run, the vault explorer and a batch scan";
+  const [open, setOpen] = useState<number | null>(null);
   return <section className="sec wrap" id="v2">
     <div className="split"><div><span className="tag"><i/>New · Frostkey v2</span><h2 className="l">Your vault,<br/>now with an exit plan.</h2></div>
-      <p className="sub r">v2 runs on the same contracts already live on Robinhood Chain: nothing was redeployed. Recorded from the app on a local fork of Robinhood Chain with a test wallet; the phrase is hidden and the scans are live.</p></div>
-    <div className="v2grid">
-      <button className="shot vid v2vid" onClick={() => setOpen(true)} aria-label="Play the v2 demo larger"><Loop name="v2" label={label}/><span className="enlarge"><Maximize2 size={14}/> Watch larger</span></button>
-      <ol className="v2list">{V2.map(([h, p], i) => <li key={h}><span className="num">0{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>
+      <p className="sub r">Same contracts on Robinhood Chain, nothing redeployed. Recorded from the app on a local fork of Robinhood Chain with a test wallet; the new phrase is hidden.</p></div>
+    <div className="grid g3 steps">{corners(3)}
+      {V2STEPS.map(([v, h, p, label], i) => <div key={v} className="step"><button className="shot vid" onClick={() => setOpen(i)} aria-label={`Play the ${h.toLowerCase()} demo larger`}><Loop name={v} label={label}/><span className="enlarge"><Maximize2 size={14}/> Watch larger</span></button>
+        <p className="num">0{i + 1}</p><h3>{h}</h3><p>{p}</p></div>)}
     </div>
     <div className="ctarow"><a className="b dark lg" href="/app">Open the app</a><a className="b line lg" href="/vault">Vault explorer</a><a className="b line lg" href="/app#batch">Batch scan</a></div>
-    {open && <Viewer name="v2" label={label} title="Frostkey v2" onClose={() => setOpen(false)}/>}
+    {open !== null && <Viewer name={V2STEPS[open][0]} label={V2STEPS[open][3]} title={`v2 · 0${open + 1} · ${V2STEPS[open][1]}`} onClose={() => setOpen(null)}/>}
   </section>;
 }
 
